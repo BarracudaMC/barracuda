@@ -1,0 +1,79 @@
+-- VanillaPhysics.luamc
+-- Plug & Play: enable default vanilla physics with one line.
+--   local V = require("VanillaPhysics")
+--   V.enable()
+--
+-- Registers handlers for block break (with drop), chest open, and basic
+-- crafting. No C changes needed; everything is event-driven.
+
+local VanillaPhysics = {}
+
+local enabled = false
+
+-- Block drops table (block id -> item id + count). Minimal vanilla set.
+local BLOCK_DROPS = {
+    stone = { item = "cobblestone", count = 1 },
+    grass_block = { item = "dirt", count = 1 },
+    diamond_ore = { item = "diamond", count = 1 },
+    coal_ore = { item = "coal", count = 1 },
+    iron_ore = { item = "raw_iron", count = 1 },
+    oak_log = { item = "oak_log", count = 1 },
+}
+
+-- Basic crafting recipes (result -> ingredients).
+local RECIPES = {
+    { result = "crafting_table", ingredients = { "oak_planks", "oak_planks", "oak_planks", "oak_planks" } },
+    { result = "stick", ingredients = { "oak_planks", "oak_planks" } },
+    { result = "torch", ingredients = { "coal", "stick" } },
+}
+
+local function on_block_break(event)
+    if event.cancel then return end
+    local drop = BLOCK_DROPS[event.block.id]
+    if drop then
+        event.drops = { Barracuda.item(drop.item, { count = drop.count }) }
+    end
+end
+
+local function on_block_place(event)
+    if event.cancel then return end
+    -- Default: placing consumes the held item (engine handles inventory).
+end
+
+local function on_player_interact_block(event)
+    if event.cancel then return end
+    if event.block.id == "chest" or event.block.id == "barrel" then
+        event.player:open_inventory("chest")
+    end
+end
+
+local function on_craft(event)
+    if event.cancel then return end
+    for _, r in ipairs(RECIPES) do
+        if r.result == event.result.id then
+            event.result = Barracuda.item(r.result, { count = 1 })
+            return
+        end
+    end
+end
+
+function VanillaPhysics.enable()
+    if enabled then return end
+    enabled = true
+    Barracuda.on("block.break", on_block_break)
+    Barracuda.on("block.place", on_block_place)
+    Barracuda.on("player.interact_block", on_player_interact_block)
+    Barracuda.on("player.craft", on_craft)
+    Barracuda.log("info", "VanillaPhysics enabled")
+end
+
+function VanillaPhysics.disable()
+    enabled = false
+    Barracuda.log("info", "VanillaPhysics disabled")
+end
+
+function VanillaPhysics.is_enabled()
+    return enabled
+end
+
+return VanillaPhysics

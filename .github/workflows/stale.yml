@@ -1,0 +1,30 @@
+name: Stale
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v9
+        with:
+          # Close stale issues after 30 days idle, PRs after 7 days idle.
+          days-before-issue-stale: 30
+          days-before-issue-close: 30
+          days-before-pr-stale: 7
+          days-before-pr-close: 7
+          stale-issue-message: "This issue has been idle for 30 days. Closing soon unless there is new activity."
+          stale-pr-message: "This PR has been idle for 7 days. Closing soon unless there is new activity."
+          close-issue-message: "Closing as stale. Feel free to reopen with new information."
+          close-pr-message: "Closing as stale. Feel free to reopen when ready."
+          stale-issue-label: "stale"
+          stale-pr-label: "stale"
+          exempt-issue-labels: "security,roadmap,pinned"
+          exempt-pr-labels: "security,pinned"

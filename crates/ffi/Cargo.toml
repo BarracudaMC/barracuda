@@ -1,0 +1,13 @@
+[package]
+name = "ffi"
+description = "Barracuda C ABI type contracts shared between the Rust engine and the Java launcher (JNA)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

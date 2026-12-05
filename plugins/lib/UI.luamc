@@ -1,0 +1,43 @@
+-- UI.luamc — simple menus/forms (chat-based, beginner-friendly).
+--   UI.menu(player, { "Option A", "Option B" }, function(idx) ... end)
+--   UI.confirm(player, "Are you sure?", function(ok) ... end)
+
+local UI = {}
+
+function UI.menu(player, options, cb)
+    player:say("§6--- Menu ---")
+    for i, opt in ipairs(options) do
+        player:say("§e" .. i .. ". §f" .. opt)
+    end
+    player:say("§7(type the number)")
+    Barracuda.on("chat", function(data)
+        if data.player:id() == player:id() then
+            local n = tonumber(data.message)
+            if n and options[n] then
+                data.cancel = true
+                if cb then cb(n) end
+            end
+        end
+    end)
+    return UI
+end
+
+function UI.confirm(player, text, cb)
+    player:say("§e" .. text .. " §7(yes/no)")
+    Barracuda.on("chat", function(data)
+        if data.player:id() == player:id() then
+            local m = data.message:lower()
+            if m == "yes" or m == "y" then data.cancel = true; if cb then cb(true) end
+            elseif m == "no" or m == "n" then data.cancel = true; if cb then cb(false) end
+            end
+        end
+    end)
+    return UI
+end
+
+function UI.bossbar(player, title, color)
+    player:actionbar(title)
+    return UI
+end
+
+return UI

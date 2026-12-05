@@ -1,0 +1,46 @@
+-- Server.luamc — high-level server API (beginner-friendly, one-liners).
+--   local Server = require("Server")
+--   Server.on("join", function(p) p:say("Welcome!") end)
+--   Server.every(1000, function() Server.broadcast("tick") end)
+--   Server.command("heal", function(p) p:heal() end)
+
+local Server = {}
+local Player = require("Player")
+
+-- event helpers (short names). Handler receives the player directly.
+function Server.on(event, fn)
+    Barracuda.on(event, function(data) fn(data.player) end)
+    return Server
+end
+function Server.every(ms, fn) return Barracuda.schedule_repeating(ms, fn) end
+function Server.after(ms, fn) return Barracuda.schedule(ms, fn) end
+
+-- messaging
+function Server.broadcast(msg) Barracuda.emit("broadcast", { message = msg }); return Server end
+function Server.say(msg) return Server.broadcast(msg) end
+function Server.title(t, sub) Barracuda.emit("broadcast_title", { title = t, sub = sub or "" }); return Server end
+
+-- world
+function Server.spawn_mob(kind, x, y, z) Barracuda.emit("spawn_mob", { kind = kind, x = x, y = y, z = z }); return Server end
+function Server.set_block(x, y, z, id) Barracuda.emit("set_block", { x = x, y = y, z = z, id = id }); return Server end
+
+-- commands (auto-registered, no Brigadier knowledge)
+function Server.command(name, fn)
+    Barracuda.on("command", function(data)
+        if data.cmd == name then fn(data.player, data.args or {}) end
+    end)
+    return Server
+end
+
+-- bossbar / scoreboard helpers
+function Server.bossbar(id, title, color) Barracuda.emit("bossbar_add", { id = id, title = title, color = color or "white" }); return Server end
+function Server.scoreboard(obj, display) Barracuda.emit("scoreboard_objective", { name = obj, display = display or obj }); return Server end
+
+-- player lookup
+function Server.player(id) return Player.wrap(id) end
+function Server.players() return Barracuda.emit("players_query", {}) end
+
+-- logging
+function Server.log(msg) Barracuda.log("info", msg); return Server end
+
+return Server

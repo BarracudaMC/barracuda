@@ -1,0 +1,63 @@
+# ---- Rust ----
+/target/
+**/*.rs.bk
+Cargo.lock.orig
+
+# ---- C / CMake ----
+/build/
+compile_commands.json
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+
+# ---- Python ----
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# ---- Java / Gradle ----
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.gradle/
+launcher/build/
+
+# ---- Node / Web ----
+node_modules/
+web/dist/
+lsp/dist/
+*.tsbuildinfo
+
+# ---- Minecraft runtime artifacts ----
+world/
+logs/
+*.mca
+*.mcr
+*.mca.gz
+server.properties
+data/
+*.log.gz
+
+# ---- Secrets / local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+config.toml
+
+# ---- Editors / OS ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# ---- Generated ----
+.barracuda/

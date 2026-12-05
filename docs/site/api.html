@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a6cb0" />
+  <title>API — Barracuda</title>
+  <meta name="description" content="The Barracuda Lua API: Server, Player, Util, UI and the Barracuda bridge." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 32c10-8 22-10 34-8l10 4 8-6-2 10 2 10-8-6-10 4c-12 2-24 0-34-8z' fill='%230b6e6e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="./index.html"><img src="./assets/logo.png" alt="" width="26" height="26" />Barracuda</a>
+      <button class="nav__toggle" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="./how.html">How it works</a>
+        <a href="./api.html" aria-current="page">API</a>
+        <a href="./events.html">Events</a>
+        <a href="./examples.html">Examples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1>API</h1>
+      <p class="lead">Every script gets four globals — <code>Server</code>, <code>Player</code>, <code>Util</code> and <code>UI</code> — plus the low-level <code>Barracuda</code> bridge. Player methods can be chained.</p>
+    </section>
+
+    <section class="section">
+      <div class="tabs" role="tablist" aria-label="API groups">
+        <button class="tab" role="tab" aria-selected="true" data-tab="api-server">Server</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="api-player">Player</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="api-util">Util</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="api-ui">UI</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="api-barracuda">Barracuda</button>
+      </div>
+
+      <div class="tab-panel is-active" id="api-server">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Function</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>Server.on(event, fn)</code></td><td>Register a handler. <code>fn</code> receives the player.</td></tr>
+              <tr><td><code>Server.every(ms, fn)</code></td><td>Run <code>fn</code> every <code>ms</code> milliseconds.</td></tr>
+              <tr><td><code>Server.after(ms, fn)</code></td><td>Run <code>fn</code> once after <code>ms</code>.</td></tr>
+              <tr><td><code>Server.command(name, fn)</code></td><td>Register a chat command.</td></tr>
+              <tr><td><code>Server.broadcast(msg)</code></td><td>Send a message to everyone.</td></tr>
+              <tr><td><code>Server.title(t, sub)</code></td><td>Show a title to everyone.</td></tr>
+              <tr><td><code>Server.spawn_mob(kind,x,y,z)</code></td><td>Spawn a mob.</td></tr>
+              <tr><td><code>Server.set_block(x,y,z,id)</code></td><td>Place a block.</td></tr>
+              <tr><td><code>Server.bossbar(id,title,color)</code></td><td>Add a boss bar.</td></tr>
+              <tr><td><code>Server.scoreboard(obj,display)</code></td><td>Create a scoreboard objective.</td></tr>
+              <tr><td><code>Server.player(id)</code></td><td>Wrap a player id as a <code>Player</code>.</td></tr>
+              <tr><td><code>Server.players()</code></td><td>List online players.</td></tr>
+              <tr><td><code>Server.log(msg)</code></td><td>Write to the server log.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="api-player">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>Player.wrap(id)</code></td><td>Create a chainable wrapper.</td></tr>
+              <tr><td><code>p:say(msg)</code></td><td>Send a chat message.</td></tr>
+              <tr><td><code>p:actionbar(msg)</code></td><td>Send an action-bar message.</td></tr>
+              <tr><td><code>p:title(t, sub)</code></td><td>Show a title.</td></tr>
+              <tr><td><code>p:tp(x,y,z)</code></td><td>Teleport.</td></tr>
+              <tr><td><code>p:pos()</code></td><td>Read position.</td></tr>
+              <tr><td><code>p:heal(n)</code> / <code>p:health()</code></td><td>Set or read health.</td></tr>
+              <tr><td><code>p:feed(n)</code></td><td>Refill hunger.</td></tr>
+              <tr><td><code>p:gamemode(m)</code></td><td>Set gamemode by name or id.</td></tr>
+              <tr><td><code>p:give(item,count)</code></td><td>Give items.</td></tr>
+              <tr><td><code>p:kick(reason)</code> / <code>p:ban(reason)</code></td><td>Moderation.</td></tr>
+              <tr><td><code>p:op()</code> / <code>p:deop()</code></td><td>Toggle operator.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="api-util">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Function</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>Util.vec(x,y,z)</code></td><td>Build a vector table.</td></tr>
+              <tr><td><code>Util.dist(a,b)</code></td><td>Distance between two vectors.</td></tr>
+              <tr><td><code>Util.clamp(v,lo,hi)</code></td><td>Clamp a number.</td></tr>
+              <tr><td><code>Util.lerp(a,b,t)</code></td><td>Linear interpolation.</td></tr>
+              <tr><td><code>Util.rand(lo,hi)</code> / <code>Util.randint(lo,hi)</code></td><td>Random float or integer.</td></tr>
+              <tr><td><code>Util.chance(p)</code></td><td>True with probability <code>p</code>.</td></tr>
+              <tr><td><code>Util.color(r,g,b)</code></td><td>Hex colour string.</td></tr>
+              <tr><td><code>Util.round(v)</code> / <code>Util.sign(v)</code></td><td>Round or sign of a number.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="api-ui">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Function</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>UI.menu(player, options, cb)</code></td><td>Chat menu. <code>cb(index)</code> is called on a choice.</td></tr>
+              <tr><td><code>UI.confirm(player, text, cb)</code></td><td>Yes/no prompt. <code>cb(true)</code> or <code>cb(false)</code>.</td></tr>
+              <tr><td><code>UI.bossbar(player, title, color)</code></td><td>Show a boss bar to one player.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="api-barracuda">
+        <p>The low-level bridge that the other globals are built on.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Function</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>Barracuda.on(event, fn)</code></td><td>Subscribe to a raw event.</td></tr>
+              <tr><td><code>Barracuda.emit(event, data)</code></td><td>Emit an engine action.</td></tr>
+              <tr><td><code>Barracuda.schedule(ms, fn)</code></td><td>One-shot timer.</td></tr>
+              <tr><td><code>Barracuda.schedule_repeating(ms, fn)</code></td><td>Repeating timer.</td></tr>
+              <tr><td><code>Barracuda.player(id)</code></td><td>Low-level player handle.</td></tr>
+              <tr><td><code>Barracuda.log(level, msg)</code></td><td>Log at <code>info</code>, <code>warn</code> or <code>error</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div><strong>Barracuda</strong><p>A Minecraft server engine in Rust and C, scripted in Lua.</p></div>
+      <div><h4>Docs</h4><a href="./how.html">How it works</a><a href="./api.html">API</a><a href="./events.html">Events</a><a href="./examples.html">Examples</a></div>
+      <div><h4>Project</h4><a href="https://github.com/barracuda/barracuda" rel="noopener">GitHub</a><a href="./how.html">How it works</a><a href="./api.html">API</a></div>
+    </div>
+    <div class="footer__base"><span>AGPL-3.0</span><span>Rust · C · Java · Lua · TypeScript</span></div>
+  </footer>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

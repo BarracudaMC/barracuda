@@ -1,0 +1,6 @@
+==1== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+==2== def
+==2== definitely lost: 1,024 bytes in 4 blocks
+==2== indirectly lost: 512 bytes in 2 blocks
+==2== at 0x4001: bc_alloc (allocator.c:42)
+==2== at 0x4002: bc_mesh_generate (math.c:88)

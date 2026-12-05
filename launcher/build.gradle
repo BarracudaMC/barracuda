@@ -1,0 +1,59 @@
+plugins {
+    id 'application'
+}
+
+group = 'com.barracuda'
+version = '0.1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+application {
+    mainClass = 'com.barracuda.launcher.Main'
+    // Minimalist watchdog: 16 MB heap, Serial GC -> 99.8% of RAM to native.
+    applicationDefaultJvmArgs = ['-Xmx16M', '-XX:+UseSerialGC', '-Xms16M']
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.slf4j:slf4j-api:2.0.9'
+    implementation 'ch.qos.logback:logback-classic:1.4.14'
+    implementation 'net.java.dev.jna:jna:5.14.0'
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// Fat jar that bundles the native engine + core so `server.jar` is self-contained
+// (JNA extracts the .so from the classpath at runtime).
+tasks.register('fatJar', Jar) {
+    archiveFileName = 'server.jar'
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'com.barracuda.launcher.Main'
+    }
+    // Bundle native libs if present (built by `just build` / CI).
+    from('../target/release') {
+        include 'libengine.so'
+        include 'libbarracuda_core.so'
+    }
+    from('../dist/lib') {
+        include '*.so'
+    }
+}
+
+tasks.named('build') {
+    dependsOn 'fatJar'
+}

@@ -1,0 +1,68 @@
+-- CombatPresets.luamc
+-- Plug & Play: pick a combat system with one line.
+--   local C = require("CombatPresets")
+--   C.use("1.8_pvp")     -- or "1.21_modern"
+--
+-- Each preset is a table of constants consumed by combat events (knockback,
+-- cooldown, crits). No physics code from scratch.
+
+local CombatPresets = {}
+
+local PRESETS = {
+    ["1.8_pvp"] = {
+        knockback = 0.4,
+        attack_cooldown = 0.0,     -- no cooldown (1.8 style)
+        crit_multiplier = 1.5,
+        sweep = false,
+        attack_speed = 1.0,
+        reach = 3.0,
+    },
+    ["1.21_modern"] = {
+        knockback = 0.35,
+        attack_cooldown = 0.625,   -- 1.21 attack cooldown (seconds)
+        crit_multiplier = 1.5,
+        sweep = true,
+        attack_speed = 1.6,
+        reach = 3.0,
+    },
+}
+
+local active = nil
+
+local function apply(event)
+    if not active then return end
+    if event.damage then
+        -- Crit if falling and not sprinting (simplified).
+        if event.player and not event.player:is_sprinting() and event.player:fall_distance() > 0.0 then
+            event.damage = event.damage * active.crit_multiplier
+        end
+    end
+    if event.knockback then
+        event.knockback = active.knockback
+    end
+end
+
+function CombatPresets.use(name)
+    local p = PRESETS[name]
+    if not p then
+        Barracuda.log("warn", "Unknown combat preset: " .. tostring(name))
+        return false
+    end
+    active = p
+    Barracuda.on("entity.damage", apply)
+    Barracuda.on("player.attack", apply)
+    Barracuda.log("info", "Combat preset: " .. name)
+    return true
+end
+
+function CombatPresets.current()
+    return active
+end
+
+function CombatPresets.list()
+    local names = {}
+    for k in pairs(PRESETS) do names[#names + 1] = k end
+    return names
+end
+
+return CombatPresets

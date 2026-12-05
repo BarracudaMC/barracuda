@@ -1,0 +1,12 @@
+{
+  "online": 3,
+  "max": 5000,
+  "tps": 20,
+  "ram_mb": 512,
+  "uptime_s": 3725,
+  "players": [
+    { "name": "Steve", "ping": 42 },
+    { "name": "Alex", "ping": 88 },
+    { "name": "Notch", "ping": 12 }
+  ]
+}

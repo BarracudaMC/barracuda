@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a6cb0" />
+  <title>Barracuda</title>
+  <meta name="description" content="Barracuda is a Minecraft server engine written in Rust and C, with a Lua scripting API and a Java launcher." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 32c10-8 22-10 34-8l10 4 8-6-2 10 2 10-8-6-10 4c-12 2-24 0-34-8z' fill='%230a6cb0'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="./index.html">
+        <img src="./assets/logo.png" alt="" width="40" height="40" />
+        Barracuda
+      </a>
+      <button class="nav__toggle" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="./how.html">How it works</a>
+        <a href="./api.html">API</a>
+        <a href="./events.html">Events</a>
+        <a href="./examples.html">Examples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <img class="banner" src="./assets/banner-hero.svg" alt="Barracuda — high-performance Minecraft server engine" />
+      <h1 class="sr-only">Barracuda</h1>
+      <p class="lead">
+        A Minecraft server engine written in Rust and C. Gameplay is scripted in
+        Lua; the engine handles networking, the world and the tick loop.
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="./how.html">Get started</a>
+        <a class="btn btn--ghost" href="./examples.html">See examples</a>
+      </div>
+
+      <div class="tech">
+        <span>Rust</span><span>C</span><span>Java</span><span>Lua</span><span>TypeScript</span><span>Python</span>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Features</h2>
+      <div class="grid">
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+          <h3>Easy</h3>
+          <p>One line to greet a player. Globals like <code>Server</code> and <code>Player</code>, no <code>require</code>.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
+          <h3>Fast</h3>
+          <p>Custom allocator, fibers, SIMD, io_uring and structure-of-arrays entities.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg></div>
+          <h3>Light</h3>
+          <p>A 16 MB Java watchdog leaves 99.8% of RAM to the world. Runs on 2–8 GB.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/></svg></div>
+          <h3>Safe</h3>
+          <p>Bounds-checked bytes. No <code>unwrap</code>/<code>panic</code> on packet input. Lua sandbox.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div>
+          <h3>Hot reload</h3>
+          <p>Save a <code>.luamc</code> file and it reloads. A VS Code LSP gives completion and diagnostics.</p>
+        </article>
+        <article class="feature">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></div>
+          <h3>Polyglot</h3>
+          <p>Rust engine, C core, Java launcher, TypeScript dashboard and Python tooling.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Architecture</h2>
+      <p class="lead">A Cargo workspace, a C core and a thin JVM launcher, joined by a documented FFI contract.</p>
+      <img class="diagram" src="./assets/architecture.svg" alt="Architecture: client, server engine, protocol/nbt/world/ffi, native C core, plugins, web and launcher" />
+    </section>
+
+    <img class="wave" src="./assets/wave.svg" alt="" />
+
+    <section class="section">
+      <h2>Run it</h2>
+      <div class="steps-grid">
+        <div class="step-card"><h3>Install</h3><p><code>mise install</code> pins every toolchain.</p></div>
+        <div class="step-card"><h3>Sync</h3><p><code>just setup</code> installs locked dependencies.</p></div>
+        <div class="step-card"><h3>Run</h3><p><code>just run</code> starts the server on port 25565.</p></div>
+      </div>
+      <div class="code" style="margin-top:18px">
+        <div class="code__head"><span>terminal</span><button class="copy" data-copy="qs">Copy</button></div>
+        <pre><code id="qs">mise install &amp;&amp; just setup &amp;&amp; just run</code></pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Benchmarks</h2>
+      <p class="lead">Measured with <code>BC_PLAYERS=… just bench</code>. Chunk wave = 9 chunks built + cached sends for every player. Lower is better.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tier</th><th>Players</th><th>Chunk wave (cached)</th><th>Uncached</th><th>Entity tick</th><th>Broadcast</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1.25 vCPU / 2 GB</td><td>1500</td><td><code>72 µs</code></td><td>216 ms</td><td>6.6 µs</td><td>109 µs</td></tr>
+            <tr><td>3 vCPU / 8 GB</td><td>3000</td><td><code>143 µs</code></td><td>449 ms</td><td>13.7 µs</td><td>182 µs</td></tr>
+            <tr><td>16 vCPU / 64 GB</td><td>8000</td><td><code>411 µs</code></td><td>1.19 s</td><td>41 µs</td><td>759 µs</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="cta">
+        <img class="cta-banner" src="./assets/cta.svg" alt="" />
+        <h2>Set up a server</h2>
+        <p class="lead">Copy <code>server.1500.toml</code> to <code>server.toml</code>, then run <code>just run</code>.</p>
+        <div class="hero__cta">
+          <a class="btn btn--primary" href="./how.html">Setup guide</a>
+          <a class="btn btn--ghost" href="./api.html">API reference</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div>
+        <strong>Barracuda</strong>
+        <p>A Minecraft server engine in Rust and C, scripted in Lua.</p>
+      </div>
+      <div>
+        <h4>Docs</h4>
+        <a href="./how.html">How it works</a>
+        <a href="./api.html">API</a>
+        <a href="./events.html">Events</a>
+        <a href="./examples.html">Examples</a>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <a href="https://github.com/barracuda/barracuda" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="footer__base">
+      <span>AGPL-3.0</span>
+      <span>Rust · C · Java · Lua · TypeScript</span>
+    </div>
+  </footer>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

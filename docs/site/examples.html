@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a6cb0" />
+  <title>Examples — Barracuda</title>
+  <meta name="description" content="Small Barracuda Lua scripts you can copy into plugins/." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 32c10-8 22-10 34-8l10 4 8-6-2 10 2 10-8-6-10 4c-12 2-24 0-34-8z' fill='%230b6e6e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="./index.html"><img src="./assets/logo.png" alt="" width="26" height="26" />Barracuda</a>
+      <button class="nav__toggle" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="./how.html">How it works</a>
+        <a href="./api.html">API</a>
+        <a href="./events.html">Events</a>
+        <a href="./examples.html" aria-current="page">Examples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1>Examples</h1>
+      <p class="lead">Save any of these as a <code>.luamc</code> file in <code>plugins/</code>. They run on start and reload when you save.</p>
+    </section>
+
+    <section class="section">
+      <div class="tabs" role="tablist" aria-label="Examples">
+        <button class="tab" role="tab" aria-selected="true" data-tab="ex-hello">Hello</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ex-heal">Heal</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ex-menu">Menu</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="ex-logic">Low-level</button>
+      </div>
+
+<div class="tab-stacks">
+      <div class="tab-panel is-active" id="ex-hello">
+        <div class="code">
+          <div class="code__head"><span>plugins/hello.luamc</span><button class="copy" data-copy="ex-hello-code">Copy</button></div>
+          <pre><code id="ex-hello-code">Server.on("join", function(p)
+    p:say("Welcome!")
+end)
+
+Server.command("heal", function(p)
+    p:heal(20):say("Healed!")
+end)
+
+Server.every(1000, function()
+    Server.broadcast("heartbeat")
+end)</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="ex-heal">
+        <p>Change what a block drops, and use a one-shot timer.</p>
+        <div class="code">
+          <div class="code__head"><span>plugins/heal.luamc</span><button class="copy" data-copy="ex-heal-code">Copy</button></div>
+          <pre><code id="ex-heal-code">Server.on("block_break", function(e)
+    if e.block.id == "diamond_ore" then
+        e.drops = { Barracuda.item("diamond", { count = 1 }) }
+    end
+end)
+
+Server.after(2000, function()
+    Server.broadcast("two seconds later")
+end)</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="ex-menu">
+        <p>A chat menu and a yes/no prompt.</p>
+        <div class="code">
+          <div class="code__head"><span>plugins/menu.luamc</span><button class="copy" data-copy="ex-menu-code">Copy</button></div>
+          <pre><code id="ex-menu-code">Server.command("menu", function(p)
+    UI.menu(p, { "Heal", "Spawn", "Quit" }, function(idx)
+        if idx == 1 then p:heal() end
+    end)
+end)
+
+Server.command("reset", function(p)
+    UI.confirm(p, "Reset position?", function(ok)
+        if ok then p:tp(0, 64, 0) end
+    end)
+end)</code></pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="ex-logic">
+        <p>The low-level actor model: one isolated Lua state per script, with <code>on_*</code> callbacks and persistent values.</p>
+        <div class="code">
+          <div class="code__head"><span>plugins/logic.luamc</span><button class="copy" data-copy="ex-logic-code">Copy</button></div>
+          <pre><code id="ex-logic-code">local Barracuda = require("barracuda")
+
+function on_player_join(event)
+    local player = event.player
+    local count = (Barracuda.persistent["joined_count"] or 0) + 1
+    Barracuda.persistent["joined_count"] = count
+    player:send_message("Welcome! Joined: " .. count)
+end
+
+function on_entity_damage(event)
+    if event.damage &gt; 10.0 then event.damage = 10.0 end
+end</code></pre>
+        </div>
+      </div>
+</div>
+    </section>
+
+    <section class="section">
+      <p>See the <a href="./api.html">API</a> for every function and the <a href="./events.html">event list</a> for names you can pass to <code>Server.on</code>.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div><strong>Barracuda</strong><p>A Minecraft server engine in Rust and C, scripted in Lua.</p></div>
+      <div><h4>Docs</h4><a href="./how.html">How it works</a><a href="./api.html">API</a><a href="./events.html">Events</a><a href="./examples.html">Examples</a></div>
+      <div><h4>Project</h4><a href="https://github.com/barracuda/barracuda" rel="noopener">GitHub</a><a href="./how.html">How it works</a><a href="./api.html">API</a></div>
+    </div>
+    <div class="footer__base"><span>AGPL-3.0</span><span>Rust · C · Java · Lua · TypeScript</span></div>
+  </footer>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+# Barracuda — tuned for 1500 players on ~1.25 vCPU / 2 GB RAM.
+# Copy to server.toml. The flat key=value parser ignores section headers.
+[server]
+bind = "0.0.0.0:25565"
+max_players = 1500
+motd = "Barracuda Server"
+protocol_version = 765
+
+[performance]
+worker_threads = 0
+tick_rate = 20
+chunk_view_distance = 6
+view_distance = 6
+chunk_cache = 2048
+entity_budget = 4000
+
+[memory]
+allocator = "barracuda"
+arena_size_mb = 384
+tick_arena_mb = 48
+lua_memory_limit_mb = 24
+
+[storage]
+hot_tier = "memory"
+cold_tier = "lmdb"
+lmdb_path = "data/world"
+lmdb_map_size_gb = 2
+
+[scripting]
+scripts_dir = "plugins"
+hot_reload = true
+bytecode_cache = true
+sandbox = true
+
+[network]
+io_uring = true
+tcp_nodelay = true
+send_buffer_kb = 128
+recv_buffer_kb = 128

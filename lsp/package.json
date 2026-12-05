@@ -1,0 +1,45 @@
+{
+  "name": "barracuda-luamc",
+  "displayName": "Barracuda LuaMC",
+  "description": "Language server for Barracuda .luamc scripting with event autocompletion",
+  "version": "0.1.0",
+  "publisher": "barracuda",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "luamc",
+        "aliases": ["Barracuda LuaMC", "luamc"],
+        "extensions": [".luamc"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "luamc",
+        "scopeName": "source.lua",
+        "path": "./syntaxes/luamc.tmLanguage.json"
+      }
+    ]
+  },
+  "activationEvents": ["onLanguage:luamc"],
+  "main": "./dist/extension.js",
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "echo \"No tests yet\""
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1",
+    "vscode-languageserver": "^9.0.1",
+    "vscode-languageserver-textdocument": "^1.0.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^18.0.0",
+    "@types/vscode": "^1.80.0"
+  }
+}

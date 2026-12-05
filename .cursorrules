@@ -1,0 +1,15 @@
+# Barracuda — Cursor rules (mirrors AGENTS.md; see AGENTS.md for the full contract)
+
+- Monorepo `barracuda-main`: `crates/` (Rust), `native/` (C), `launcher/`
+  (Java), `scripts/` (Python 3.12), `web/` (TypeScript), `plugins/` (Lua),
+  `tests/`, `docs/`.
+- Use **mise + just** for all builds/tests. Never use Make or Perl.
+- `just check-all` must be green before proposing changes.
+- NEVER `unwrap()` / `expect()` / `panic!` / slice-index in packet parsing or the
+  tick loop. Malformed client input must never crash the server.
+- `unsafe` only in `ffi` / `inventory` / `pool32`, each block documented with a
+  `// SAFETY:` invariant.
+- No stubs: no `TODO` / `FIXME` / `unimplemented!()` / `todo!()` / empty functions.
+- Python in `scripts/` is developer tooling only, never core runtime.
+- Always use `uv`, `cargo`, `mise`, `just`. English for all code and docs.
+- Do not commit secrets, build artifacts, `.venv`, `node_modules`, or `target`.

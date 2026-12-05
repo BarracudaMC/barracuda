@@ -1,0 +1,8 @@
+{
+  "fileTypes": ["luamc"],
+  "name": "LuaMC",
+  "patterns": [
+    { "include": "source.lua" }
+  ],
+  "scopeName": "source.lua"
+}

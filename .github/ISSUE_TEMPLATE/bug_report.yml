@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a crash, hang, or incorrect behaviour
+title: "fix: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing a bug. A malformed client packet must never crash the
+        server — if it does, include the backtrace below.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: A clear description of the bug.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Commands, config, and client version needed to reproduce.
+      render: sh
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+  - type: input
+    id: version
+    attributes:
+      label: Barracuda version / commit
+      placeholder: e.g. v0.1.0 or aeadba8
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS + arch
+      placeholder: e.g. Linux x86_64
+    validations:
+      required: true
+  - type: input
+    id: client
+    attributes:
+      label: Client version
+      placeholder: e.g. Minecraft 1.21
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / backtrace
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I reproduced this on the latest `main`.
+        - label: I included logs or a backtrace (no secrets).

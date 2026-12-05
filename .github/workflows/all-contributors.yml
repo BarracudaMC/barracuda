@@ -1,0 +1,39 @@
+name: All contributors
+
+# Regenerate the contributor table in README.md from .all-contributorsrc.
+# Add a contributor by commenting on a PR/MR:
+#   @all-contributors add @github-username for code,doc
+on:
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  generate:
+    name: Generate contributor table
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@all-contributors')) ||
+      (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Generate table
+        run: npx --yes all-contributors-cli generate
+      - name: Commit changes
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "docs: update all-contributors table"
+          file_pattern: README.md .all-contributorsrc

@@ -119,3 +119,11 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Please run
 ## License
 
 [AGPL-3.0](LICENSE). Security policy: [SECURITY.md](SECURITY.md).
+
+## Contributors
+
+Thanks to everyone who makes Barracuda better. Add yourself with
+`@all-contributors add @yourname for code,doc` on any PR.
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- ALL-CONTRIBUTORS-LIST:END -->

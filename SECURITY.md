@@ -32,8 +32,8 @@ We acknowledge within 48h and aim to fix critical issues within 7 days.
 - **Gitleaks** — secret scanning on every push/PR (`.github/workflows/security.yml`).
 - **Socket.dev** — supply-chain / dependency risk (Socket GitHub App + action).
 - **CodeQL** — SAST for C/C++/Java/JS.
-- **Dependabot** — dependency updates (`.github/dependabot.yml`) for cargo, gradle,
-  npm, and GitHub Actions.
+- **Renovate** — dependency updates (`renovate.json`) grouped per ecosystem
+  (cargo, uv/Python, gradle, mise, npm, GitHub Actions) with a 3-day age gate.
 - **CodeRabbit** — automated PR review with path-specific security instructions
   (`.coderabbit.yaml`).
 - **GitHub Actions** — `ci.yml` builds + tests on every push/PR; failing builds

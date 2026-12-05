@@ -1,0 +1,14 @@
+{
+  "$schema": "https://allcontributors.org/schema.json",
+  "projectName": "barracuda",
+  "projectOwner": "BarracudaMC",
+  "repoType": "github",
+  "repoHost": "https://github.com",
+  "files": ["README.md"],
+  "imageSize": 80,
+  "commit": false,
+  "commitConvention": "angular",
+  "contributorsPerLine": 7,
+  "linkToUsage": true,
+  "contributors": []
+}

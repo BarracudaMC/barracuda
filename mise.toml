@@ -1,0 +1,35 @@
+# Barracuda — pinned polyglot toolchain (mise).
+# Exact resolved versions are locked in `mise.lock`; commit both files.
+# `mise install` provisions everything `just` needs; nothing is installed ad-hoc.
+
+[tools]
+# Rust engine (stable channel; pinned exactly by mise.lock).
+rust = "stable"
+# C/C++ native layer.
+cmake = "3.30.5"
+ninja = "1.12.1"
+# Java launcher (Temurin LTS).
+java = "temurin-17.0.13+11"
+# Python developer helpers (3.12+).
+python = "3.12"
+uv = "0.5.11"
+# Task runner + linters/formatters.
+just = "1.36.0"
+biome = "1.9.4"
+ruff = "0.7.4"
+basedpyright = { version = "1.21.0", backend = "pipx" }
+taplo = "0.9.3"
+# Security / supply-chain gates.
+gitleaks = "8.21.2"
+zizmor = "1.0.0"
+cargo-deny = { version = "0.16.3", backend = "cargo" }
+cargo-audit = { version = "0.21.0", backend = "cargo" }
+
+[env]
+# Single source of truth for the build directory; keeps `target/` and `build/` out of git.
+CARGO_TARGET_DIR = "{{config_root}}/target"
+CMAKE_BUILD_DIR = "{{config_root}}/build"
+
+[tasks.check-all]
+description = "Run every format check, linter, typecheck, test and security gate."
+run = "just check-all"

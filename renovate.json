@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "helpers:pinGitHubActionDigests",
+    ":semanticCommits"
+  ],
+  "minimumReleaseAge": "3 days",
+  "dependencyDashboard": true,
+  "labels": ["dependencies"],
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": { "enabled": true },
+  "packageRules": [
+    {
+      "description": "Group Rust (Cargo) updates.",
+      "matchManagers": ["cargo"],
+      "groupName": "rust (cargo)"
+    },
+    {
+      "description": "Group Python (uv / pyproject) updates.",
+      "matchManagers": ["pep621", "uv"],
+      "groupName": "python (uv)"
+    },
+    {
+      "description": "Group Java (Gradle) updates.",
+      "matchManagers": ["gradle"],
+      "groupName": "java (gradle)"
+    },
+    {
+      "description": "Group mise toolchain pins.",
+      "matchManagers": ["mise"],
+      "groupName": "mise toolchains"
+    },
+    {
+      "description": "Group Biome updates.",
+      "matchPackageNames": ["@biomejs/biome"],
+      "groupName": "biome"
+    },
+    {
+      "description": "Group GitHub Actions, SHA-pinned via preset above.",
+      "matchManagers": ["github-actions"],
+      "groupName": "github-actions"
+    },
+    {
+      "description": "Security-sensitive packages still respect the 3-day age gate.",
+      "matchDatasources": ["npm", "pypi", "crates.io", "maven"],
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}

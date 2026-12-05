@@ -1,0 +1,45 @@
+# Barracuda CODEOWNERS — protected governance.
+# Security-sensitive paths require their owners' review; the default owner
+# guards everything else. Branch protection should require CODEOWNERS review.
+
+# Default owner (root + unowned files).
+*                       @barracuda/core
+
+# Rust engine — runtime crash-safety critical.
+/crates/                @barracuda/core @barracuda/rust
+/crates/server/src/network.rs   @barracuda/rust @barracuda/security
+/crates/server/src/protocol.rs  @barracuda/rust @barracuda/security
+/crates/server/src/ffi.rs       @barracuda/rust @barracuda/security
+/crates/server/src/inventory.rs @barracuda/rust @barracuda/security
+/Cargo.toml /Cargo.lock @barracuda/rust
+
+# C bare-metal core — memory safety critical.
+/native/                 @barracuda/c @barracuda/security
+/native/core/src/        @barracuda/c @barracuda/security
+
+# Java launcher — process execution.
+/launcher/               @barracuda/java
+
+# Python developer helpers.
+/scripts/                @barracuda/python
+/pyproject.toml /uv.lock @barracuda/python
+
+# Web dashboard.
+/web/                    @barracuda/web
+/biome.json              @barracuda/web
+
+# Lua plugins.
+/plugins/                @barracuda/lua
+
+# CI, bots and security gates.
+/.github/                @barracuda/ci @barracuda/security
+/renovate.json           @barracuda/ci @barracuda/security
+/.coderabbit.yaml        @barracuda/ci
+/codecov.yml             @barracuda/ci
+/mise.toml /justfile     @barracuda/ci
+/.pre-commit-config.yaml @barracuda/ci @barracuda/security
+/Dockerfile /compose.yaml @barracuda/ci @barracuda/security
+
+# Documentation & governance.
+/docs/                   @barracuda/docs
+/README.md /CONTRIBUTING.md /SECURITY.md /AGENTS.md /CLAUDE.md /LICENSE @barracuda/docs

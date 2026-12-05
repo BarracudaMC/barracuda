@@ -1,0 +1,51 @@
+-- Player.luamc — beginner-friendly Player wrapper (chainable).
+-- Wraps a low-level player id with friendly methods. No FFI knowledge needed.
+--
+--   local p = Player.wrap(id)
+--   p:say("hi"):heal():feed():tp(0,64,0):gamemode("creative"):give("diamond",64)
+
+local Player = {}
+Player.__index = Player
+
+function Player.wrap(id)
+    return setmetatable({ _id = id }, Player)
+end
+
+function Player:id() return self._id end
+
+-- messaging
+function Player:say(msg) Barracuda.player(self._id):send_message(msg); return self end
+function Player:msg(msg) return self:say(msg) end
+function Player:actionbar(msg) Barracuda.emit("actionbar", { player = self._id, text = msg }); return self end
+function Player:title(t, sub) Barracuda.emit("title", { player = self._id, title = t, sub = sub or "" }); return self end
+
+-- movement
+function Player:tp(x, y, z) Barracuda.player(self._id):teleport(x, y, z); return self end
+function Player:pos() return Barracuda.player(self._id):position() end
+
+-- health / food
+function Player:heal(n) Barracuda.player(self._id):set_health(n or 20); return self end
+function Player:health() return Barracuda.player(self._id):health() end
+function Player:feed(n) Barracuda.emit("feed", { player = self._id, amount = n or 20 }); return self end
+
+-- gamemode
+function Player:gamemode(m)
+    local modes = { survival=0, creative=1, adventure=2, spectator=3 }
+    local n = type(m)=="number" and m or (modes[m] or 0)
+    Barracuda.player(self._id):set_gamemode(n)
+    return self
+end
+
+-- items
+function Player:give(item, count)
+    Barracuda.emit("give", { player = self._id, item = item, count = count or 1 })
+    return self
+end
+
+-- moderation
+function Player:kick(reason) Barracuda.emit("kick", { player = self._id, reason = reason or "Kicked" }); return self end
+function Player:ban(reason) Barracuda.emit("ban", { player = self._id, reason = reason or "Banned" }); return self end
+function Player:op() Barracuda.emit("op", { player = self._id }); return self end
+function Player:deop() Barracuda.emit("deop", { player = self._id }); return self end
+
+return Player

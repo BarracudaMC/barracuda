@@ -1,0 +1,92 @@
+# Barracuda pre-commit — mirrors `just check-all` locally.
+# Install: `mise install && pre-commit install && pre-commit install --hook-type commit-msg`
+# Tools are provided by mise (language: system) so versions match CI exactly.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: ["--force-scope", "--strict"]
+
+  - repo: local
+    hooks:
+      - id: cargo-fmt
+        name: cargo fmt --check
+        entry: cargo fmt --all --check
+        language: system
+        pass_filenames: false
+        types: [rust]
+
+      - id: cargo-clippy
+        name: cargo clippy (crash-prevention denies)
+        entry: cargo clippy --workspace --all-targets -- -D clippy::unwrap_used -D clippy::expect_used -D clippy::panic -D clippy::indexing_slicing
+        language: system
+        pass_filenames: false
+        types: [rust]
+
+      - id: clang-format
+        name: clang-format --dry-run --Werror
+        entry: bash -c 'find native -name "*.c" -o -name "*.h" | xargs clang-format --dry-run --Werror'
+        language: system
+        pass_filenames: false
+        types: [c]
+
+      - id: ruff
+        name: ruff check
+        entry: uv run --frozen ruff check
+        language: system
+        types: [python]
+
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run --frozen ruff format --check
+        language: system
+        types: [python]
+
+      - id: basedpyright
+        name: basedpyright (strict)
+        entry: uv run --frozen basedpyright
+        language: system
+        pass_filenames: false
+        types: [python]
+
+      - id: biome
+        name: biome ci
+        entry: bash -c 'npx --prefix web biome ci web'
+        language: system
+        pass_filenames: false
+        types_or: [ts, tsx, js, jsx, json, html, css]
+
+      - id: taplo
+        name: taplo check
+        entry: taplo check
+        language: system
+        types: [toml]
+
+      - id: unicode-check
+        name: unicode / anti-tamper scan
+        entry: uv run --frozen python -m barracuda_scripts.unicode_check
+        language: system
+        pass_filenames: false

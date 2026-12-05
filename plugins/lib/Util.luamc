@@ -1,0 +1,18 @@
+-- Util.luamc — tiny helpers (vec3, math, random, color). No imports needed.
+local Util = {}
+
+function Util.vec(x, y, z) return { x = x or 0, y = y or 0, z = z or 0 } end
+function Util.dist(a, b)
+    local dx, dy, dz = a.x - b.x, a.y - b.y, a.z - b.z
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+function Util.clamp(v, lo, hi) if v < lo then return lo elseif v > hi then return hi else return v end end
+function Util.lerp(a, b, t) return a + (b - a) * t end
+function Util.rand(lo, hi) return lo + math.random() * (hi - lo) end
+function Util.randint(lo, hi) return math.random(lo, hi) end
+function Util.chance(p) return math.random() < p end
+function Util.color(r, g, b) return string.format("#%02x%02x%02x", r, g, b) end
+function Util.round(v) return math.floor(v + 0.5) end
+function Util.sign(v) if v > 0 then return 1 elseif v < 0 then return -1 else return 0 end end
+
+return Util

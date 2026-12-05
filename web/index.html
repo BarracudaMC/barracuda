@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Barracuda — Status</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img src="../content/images/barracuda-icon.png" alt="" class="logo" />
+        <span>Barracuda</span>
+      </div>
+      <span id="conn" class="pill pill-bad">disconnected</span>
+    </header>
+
+    <main>
+      <section class="cards" id="cards" aria-live="polite">
+        <article class="card"><h2>Players</h2><p id="players" class="metric">—</p></article>
+        <article class="card"><h2>Tick rate</h2><p id="tps" class="metric">—</p></article>
+        <article class="card"><h2>RAM</h2><p id="ram" class="metric">—</p></article>
+        <article class="card"><h2>Uptime</h2><p id="uptime" class="metric">—</p></article>
+      </section>
+
+      <section class="panel">
+        <h2>Online players</h2>
+        <ul id="roster" class="roster"><li class="empty">No data yet.</li></ul>
+      </section>
+    </main>
+
+    <script type="module" src="./dist/app.js"></script>
+  </body>
+</html>

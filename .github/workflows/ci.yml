@@ -1,0 +1,69 @@
+name: Barracuda CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-all:
+    name: check-all (fmt, lint, typecheck, test, security)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build \
+            pkg-config libzstd-dev libio-uring-dev lua5.1 liblua5.1-0-dev
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+
+      - name: just setup
+        run: just setup
+
+      - name: just check-all
+        run: just check-all
+
+  build-matrix:
+    name: build (${{ matrix.arch }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build \
+            pkg-config libzstd-dev libio-uring-dev
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+
+      - name: Cross toolchain (aarch64)
+        if: matrix.arch == 'aarch64'
+        run: sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+
+      - name: Build release
+        run: just build-release
+
+      - name: Upload server binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: barracuda-${{ matrix.arch }}
+          path: target/release/barracuda

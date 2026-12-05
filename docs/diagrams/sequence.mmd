@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant C as Client
+    participant N as io_uring (C)
+    participant K as SIMD Codec (C)
+    participant R as Rust Engine
+    participant E as EventBus
+    participant L as Lua Actor
+    participant W as World (C)
+    C->>N: TCP packet
+    N->>K: zero-copy bytes
+    K->>K: decode VarInt (bounds-checked)
+    K->>R: typed event
+    R->>E: dispatch
+    E->>L: on_<event>(data)
+    L-->>E: { cancel, modified }
+    R->>W: block/entity update
+    R->>K: encode delta
+    K->>N: zero-copy send
+    N-->>C: response

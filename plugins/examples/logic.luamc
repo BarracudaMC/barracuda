@@ -1,0 +1,63 @@
+// Example Barracuda Lua script (.luamc)
+// Actor model: each script runs in an isolated lua_State with event-driven logic.
+
+local Barracuda = require("barracuda")
+
+function on_load(ctx)
+    Barracuda.log("info", "logic.luamc loaded: " .. ctx.script_path)
+    Barracuda.log("info", "Persistent players: " .. tostring(Barracuda.persistent["joined_count"] or 0))
+end
+
+function on_unload()
+    Barracuda.log("info", "logic.luamc unloading")
+end
+
+-- Event: player joins
+function on_player_join(event)
+    local player = event.player
+    Barracuda.log("info", "Player joined: " .. player:name())
+
+    local count = (Barracuda.persistent["joined_count"] or 0) + 1
+    Barracuda.persistent["joined_count"] = count
+
+    player:send_message("§aWelcome to Barracuda! Players joined: " .. count)
+
+    -- Schedule welcome message after 2 seconds
+    Barracuda.schedule(2000, function()
+        player:send_message("§eEnjoy your stay on this high-performance server!")
+    end)
+end
+
+-- Event: player chats
+function on_player_chat(event)
+    if event.message:sub(1, 1) == "!" then
+        event.cancel() -- suppress vanilla chat
+        local cmd = event.message:sub(2)
+        Barracuda.emit("command", { player = event.player, cmd = cmd })
+    end
+end
+
+-- Custom command handler
+Barracuda.on("command", function(data)
+    local player = data.player
+    local cmd = data.cmd
+    if cmd == "heal" then
+        player:set_health(20)
+        player:send_message("§aHealed to full!")
+    elseif cmd == "pos" then
+        local p = player:position()
+        player:send_message("§ePosition: " .. string.format("%.1f, %.1f, %.1f", p.x, p.y, p.z))
+    end
+end)
+
+-- Tick: 20 TPS
+function on_tick(delta_ms)
+    -- Per-tick logic here
+end
+
+-- Entity damage cap
+function on_entity_damage(event)
+    if event.damage > 10.0 then
+        event.damage = 10.0
+    end
+end

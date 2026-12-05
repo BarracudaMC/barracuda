@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph Hot["Hot Path (C, no alloc, no syscall)"]
+        A[bc_ac_feed] --> B[rolling stats ring]
+        B --> C[check stack O(1)]
+        C --> D{score > threshold?}
+        D -->|yes| E[emit ac.violation]
+        D -->|no| F[decay]
+    end
+    subgraph Learn["Dumb-AI Learner (Rust, off-tick)"]
+        E --> G[classify known?]
+        G -->|known| H[penalty tier]
+        G -->|novel| I[buffer pattern]
+        I --> J{repeats >= N?}
+        J -->|yes| K[append signature DB]
+        K --> H
+    end
+    H --> P[penalty: warn/cancel/rubberband/kick/ban]

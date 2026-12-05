@@ -1,0 +1,38 @@
+# Barracuda server configuration — copy to `server.toml` and edit.
+# `config.toml` (runtime) is gitignored; this template is the source of truth.
+
+[server]
+bind = "0.0.0.0:25565"
+max_players = 5000
+motd = "Barracuda Server"
+protocol_version = 765
+
+[performance]
+worker_threads = 0          # 0 = auto (one per core)
+tick_rate = 20              # ticks per second
+chunk_view_distance = 10
+entity_activation_range = 32
+
+[memory]
+allocator = "barracuda"     # custom bare-metal allocator
+arena_size_mb = 512
+tick_arena_mb = 64
+lua_memory_limit_mb = 32
+
+[storage]
+hot_tier = "memory"
+cold_tier = "lmdb"
+lmdb_path = "data/world"
+lmdb_map_size_gb = 4
+
+[scripting]
+scripts_dir = "plugins"
+hot_reload = true
+bytecode_cache = true
+sandbox = true
+
+[network]
+io_uring = true
+tcp_nodelay = true
+send_buffer_kb = 256
+recv_buffer_kb = 256

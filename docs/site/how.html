@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0a6cb0" />
+  <title>How it works — Barracuda</title>
+  <meta name="description" content="Install, build, configure and run a Barracuda server." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M4 32c10-8 22-10 34-8l10 4 8-6-2 10 2 10-8-6-10 4c-12 2-24 0-34-8z' fill='%230b6e6e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./assets/style.css" />
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="./index.html"><img src="./assets/logo.png" alt="" width="26" height="26" />Barracuda</a>
+      <button class="nav__toggle" aria-expanded="false" aria-label="Menu"><span></span><span></span><span></span></button>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="./how.html" aria-current="page">How it works</a>
+        <a href="./api.html">API</a>
+        <a href="./events.html">Events</a>
+        <a href="./examples.html">Examples</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero">
+      <h1>How it works</h1>
+      <p class="lead">Install the toolchain once, then use <code>just</code> for everything else.</p>
+    </section>
+
+    <section class="section">
+      <h2 id="quickstart">Setup</h2>
+      <ol class="steps">
+        <li>
+          <h3>Install the toolchain</h3>
+          <p><code>mise install</code> installs Rust, Python 3.12, Java 17, CMake, Ninja, Biome, ruff and the security linters at pinned versions.</p>
+        </li>
+        <li>
+          <h3>Sync dependencies</h3>
+          <p><code>just setup</code> runs <code>uv sync --locked</code> and <code>cargo fetch --locked</code>.</p>
+        </li>
+        <li>
+          <h3>Run</h3>
+          <p><code>just run</code> builds the C core, the Rust engine and the web assets, then starts the server on <code>0.0.0.0:25565</code>.</p>
+        </li>
+      </ol>
+      <div class="code">
+        <div class="code__head"><span>terminal</span><button class="copy" data-copy="setup">Copy</button></div>
+        <pre><code id="setup">mise install &amp;&amp; just setup &amp;&amp; just run</code></pre>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Commands</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>just setup</code></td><td>Install toolchains and sync dependencies (locked).</td></tr>
+            <tr><td><code>just build</code></td><td>Debug build of C, Rust, Java and web.</td></tr>
+            <tr><td><code>just build-release</code></td><td>Optimized build of everything.</td></tr>
+            <tr><td><code>just run</code></td><td>Start the server locally.</td></tr>
+            <tr><td><code>just launcher</code></td><td>Build and run the Java launcher.</td></tr>
+            <tr><td><code>just test</code></td><td>Run <code>cargo test</code>, <code>ctest</code>, <code>pytest</code> and protocol tests.</td></tr>
+            <tr><td><code>just bench</code></td><td>Run benchmarks.</td></tr>
+            <tr><td><code>just lint</code> / <code>just format</code></td><td>Run linters and formatters.</td></tr>
+            <tr><td><code>just security</code></td><td>Dependency, secret and workflow security checks.</td></tr>
+            <tr><td><code>just check-all</code></td><td>Run every check (same as CI).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Configuration</h2>
+      <p>Copy <code>server.example.toml</code> to <code>server.toml</code> and edit it. The runtime file is ignored by git.</p>
+      <div class="code">
+        <div class="code__head"><span>server.toml</span><button class="copy" data-copy="cfg">Copy</button></div>
+        <pre><code id="cfg">[server]
+bind = "0.0.0.0:25565"
+max_players = 5000
+motd = "Barracuda Server"
+protocol_version = 765
+
+[performance]
+tick_rate = 20
+chunk_view_distance = 10
+
+[scripting]
+scripts_dir = "plugins"
+hot_reload = true
+sandbox = true
+
+[network]
+io_uring = true
+tcp_nodelay = true</code></pre>
+      </div>
+      <div class="callout callout--warn">
+        Do not commit secrets. <code>.env</code>, <code>*.pem</code>, <code>*.key</code> and <code>server.toml</code> are ignored; only <code>.env.example</code> and <code>server.example.toml</code> are tracked.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Writing a script</h2>
+      <p>Put a <code>.luamc</code> file in <code>plugins/</code>. It runs on start and reloads when you save it.</p>
+      <div class="code">
+        <div class="code__head"><span>plugins/hello.luamc</span><button class="copy" data-copy="hello">Copy</button></div>
+        <pre><code id="hello">Server.on("join", function(p)
+    p:say("Welcome!")
+end)</code></pre>
+      </div>
+      <p>The <a href="./api.html">API</a> page lists every function, and <a href="./examples.html">Examples</a> has more scripts.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__grid">
+      <div><strong>Barracuda</strong><p>A Minecraft server engine in Rust and C, scripted in Lua.</p></div>
+      <div><h4>Docs</h4><a href="./how.html">How it works</a><a href="./api.html">API</a><a href="./events.html">Events</a><a href="./examples.html">Examples</a></div>
+      <div><h4>Project</h4><a href="https://github.com/barracuda/barracuda" rel="noopener">GitHub</a><a href="./how.html">How it works</a><a href="./api.html">API</a></div>
+    </div>
+    <div class="footer__base"><span>AGPL-3.0</span><span>Rust · C · Java · Lua · TypeScript</span></div>
+  </footer>
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+-- hello.luamc — beginner template. No require, no FFI, no event internals.
+-- Server/Player/Util/UI are global (loaded from runtime/lib).
+
+-- 1) welcome every player
+Server.on("join", function(p)
+    p:say("§aWelcome to the server!")
+    p:heal():feed():tp(0, 64, 0)
+end)
+
+-- 2) a command with one line
+Server.command("heal", function(p)
+    p:heal(20):say("§aHealed!")
+end)
+
+-- 3) repeating task
+Server.every(1000, function()
+    Server.broadcast("§7[server] heartbeat")
+end)
+
+-- 4) block break with drop
+Server.on("block_break", function(e)
+    if e.block.id == "diamond_ore" then
+        e.drops = { Barracuda.item("diamond", { count = 1 }) }
+    end
+end)
+
+-- 5) simple UI menu
+Server.command("menu", function(p)
+    UI.menu(p, { "Heal", "Spawn", "Quit" }, function(idx)
+        if idx == 1 then p:heal() end
+    end)
+end)

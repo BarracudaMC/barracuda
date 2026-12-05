@@ -1,0 +1,13 @@
+[package]
+name = "nbt"
+description = "Barracuda NBT (Named Binary Tag) reader/writer for chunk and entity data"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

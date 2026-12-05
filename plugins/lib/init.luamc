@@ -1,0 +1,23 @@
+-- init.luamc — Barracuda standard library aggregator + globals.
+-- Usage in a .luamc script (no require needed for Server/Util):
+--   Server.on("join", function(p) p:say("Welcome!") end)
+--   Server.command("heal", function(p) p:heal() end)
+--   Server.every(1000, function() Server.broadcast("tick") end)
+
+local M = {}
+
+M.Player = require("Player")
+M.Server = require("Server")
+M.Util   = require("Util")
+M.UI     = require("UI")
+M.VanillaPhysics = require("VanillaPhysics")
+M.CombatPresets  = require("CombatPresets")
+M.Defs = require("vanilla_defs")
+
+-- Expose globals so beginners write Server.on(...) without require.
+Server = M.Server
+Player = M.Player
+Util   = M.Util
+UI     = M.UI
+
+return M

@@ -1,0 +1,45 @@
+# CodeRabbit — assertive review tailored for a game server engine & launcher.
+# Docs: https://docs.coderabbit.ai/guides/review-instructions
+reviews:
+  profile: assertive
+  request_changes_workflow: true
+  high_level_summary_in_walkthrough: true
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: ["main"]
+  path_instructions:
+    - path: "crates/**"
+      instructions: >
+        Rust engine. Flag any unwrap()/expect()/panic!/slice-index on network
+        input or in the tick loop (a malformed Minecraft packet must never crash
+        the server). Flag thread-safety and deadlock risks in the tick loop,
+        unbounded allocations, and FFI ABI mismatches. Every `unsafe` block must
+        carry a `// SAFETY:` invariant.
+    - path: "native/**"
+      instructions: >
+        C bare-metal core. Flag buffer overflows, off-by-one, unchecked lengths,
+        memory leaks, use-after-free, and undefined behavior. Every network byte
+        read/write must be bounds-checked. C must stay valgrind-clean.
+    - path: "launcher/**"
+      instructions: >
+        Java launcher. Flag process-execution bugs (command injection, missing
+        timeouts, zombie processes), unsafe JNA signatures, and resource leaks.
+    - path: "scripts/**"
+      instructions: >
+        Python developer helpers. Must be standard-library only, typed, and free
+        of shell=True. Never core runtime.
+    - path: "web/**"
+      instructions: >
+        TypeScript dashboard. Flag XSS, unsafe innerHTML, and missing null checks.
+  tools:
+    gitleaks:
+      enabled: true
+    hadolint:
+      enabled: true
+  auto_apply_labels: true
+  labeling_instructions:
+    - label: "ai-generated"
+      instructions: "Apply when the diff looks like unreviewed AI boilerplate."
+chat:
+  auto_reply: true

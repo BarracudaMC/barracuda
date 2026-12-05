@@ -1,0 +1,35 @@
+flowchart TB
+    subgraph Client
+        C[Minecraft Client]
+    end
+    subgraph Core["C Core (bare metal)"]
+        N[io_uring network]
+        CD[SIMD codec]
+        AL[Allocator + frame arena]
+        FB[Fiber scheduler]
+        SP[Spatial grid]
+        PH[Physics AABB]
+        AC[AntiCheat]
+        RG[Vanilla registry]
+    end
+    subgraph Engine["Rust Engine"]
+        NW[Network stack]
+        WB[World tiered]
+        EN[Entity SoA]
+        LU[LuaJIT runtime]
+        EB[EventBus]
+        PL[Plugins]
+    end
+    subgraph Scripts["LuaJIT .luamc"]
+        A[Actor scripts]
+        PP[Plug&Play: VanillaPhysics, CombatPresets]
+    end
+    subgraph Launcher["Java Launcher"]
+        J[Watchdog + native load]
+    end
+    C --> N --> CD --> NW --> EB --> LU --> A
+    NW --> EN --> SP --> PH
+    NW --> WB --> RG
+    LU --> PP
+    EB --> AC
+    J -.loads.-> NW

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/barracuda/barracuda/tree/main/docs
+    about: Architecture, protocol matrix and FFI boundaries.
+  - name: Security policy
+    url: https://github.com/barracuda/barracuda/blob/main/SECURITY.md
+    about: How to report a vulnerability privately.

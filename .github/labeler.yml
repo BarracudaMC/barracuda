@@ -1,0 +1,34 @@
+# PR labeler — auto-label by component touched.
+# Docs: https://github.com/actions/labeler
+rust-core:
+  - changed-files:
+      - any-glob-to-any-file: ["crates/**", "Cargo.toml", "Cargo.lock"]
+
+c-native:
+  - changed-files:
+      - any-glob-to-any-file: ["native/**"]
+
+java-launcher:
+  - changed-files:
+      - any-glob-to-any-file: ["launcher/**"]
+
+python-helpers:
+  - changed-files:
+      - any-glob-to-any-file: ["scripts/**", "pyproject.toml", "uv.lock"]
+
+web-ui:
+  - changed-files:
+      - any-glob-to-any-file: ["web/**", "biome.json"]
+
+lua-plugins:
+  - changed-files:
+      - any-glob-to-any-file: ["plugins/**"]
+
+ci-security:
+  - changed-files:
+      - any-glob-to-any-file:
+          [".github/**", "renovate.json", ".coderabbit.yaml", "codecov.yml", "mise.toml", "justfile", ".pre-commit-config.yaml"]
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "*.md", "LICENSE"]

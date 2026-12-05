@@ -1,0 +1,14 @@
+flowchart TB
+    A[Client] -->|TCP| B[io_uring zero-copy C]
+    B --> C[SIMD VarInt codec C]
+    C --> D[Lock-free MPSC ring]
+    D --> E[Rust engine dispatch]
+    E --> F[EventBus]
+    F --> G[LuaJIT actor .luamc]
+    E --> H[Entity SoA tick C]
+    H --> I[Delta snapshot]
+    I --> C
+    C --> B
+    E --> J[World tiered: hot RAM / LMDB]
+    J --> K[Spatial grid C]
+    E --> L[AntiCheat dumb-AI]

@@ -1,0 +1,31 @@
+# Barracuda server — reproducible local stack.
+# Usage: `docker compose up --build` (or `just run` for a native build).
+services:
+  barracuda:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: barracuda:latest
+    container_name: barracuda
+    restart: unless-stopped
+    ports:
+      - "25565:25565/tcp"
+    environment:
+      BARRACUDA_BIND: "0.0.0.0:25565"
+      BARRACUDA_LOG: "info"
+      BARRACUDA_LUA_SANDBOX: "1"
+    volumes:
+      - ./server.toml:/app/server.toml:ro
+      - world-data:/app/world
+      - barracuda-logs:/app/logs
+    healthcheck:
+      test: ["CMD", "/app/barracuda", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  world-data:
+  barracuda-logs:

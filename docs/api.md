@@ -28,7 +28,9 @@ function on_block_break(event)
 end
 ```
 
-### `Barracuda` global
+### `Barracuda` / `barracuda` global
+
+Both `Barracuda` and `barracuda` refer to the same table.
 
 | Function | Description |
 |----------|-------------|
@@ -39,7 +41,34 @@ end
 | `Barracuda.schedule(ms, fn)` | one-shot timer |
 | `Barracuda.schedule_repeating(ms, fn)` | repeating timer |
 | `Barracuda.item(id, {count, nbt})` | create ItemStack |
+| `Barracuda.register_gamemode(name, opts)` | register a custom gamemode → id |
+| `Barracuda.gamemodes()` | list registered mode names |
 | `Barracuda.config` / `.persistent` | config / KV store |
+
+### Gamemodes
+
+We ship the four vanilla modes — `survival`, `creative`, `adventure`,
+`spectator`. Players script custom modes (bedwars, guilds, ...) in `.luamc`;
+no engine changes needed:
+
+```lua
+local BedWars = require("BedWars")
+BedWars.enable()   -- calls barracuda.register_gamemode("bedwars", {...})
+```
+
+`register_gamemode(name, opts)` accepts a mechanics table (all optional,
+defaults shown):
+
+```lua
+barracuda.register_gamemode("bedwars", {
+    pvp = true, pve = false, creative = false,
+    keep_inventory = false, hunger = false, flight = false, spectator = false,
+})
+```
+
+Mechanics flags are the single source of truth the engine reads for
+combat, hunger, flight and inventory. Assign a mode on join with
+`gamemode_default` (config) or switch with `/mode <name>`.
 
 ### Player / Entity / World proxies
 
@@ -65,6 +94,35 @@ register_plugin(Box<dyn Plugin>)
 ```
 
 `Plugin` trait: `name`, `on_load`, `on_enable`, `on_disable`, `on_event`.
+
+### Gamemodes (`gamemode` module)
+
+```rust
+pub struct Mechanics { pvp, pve, creative, keep_inventory, hunger, flight, spectator }
+pub struct Gamemode { name, id, mechanics }
+pub struct GamemodeManager { .. }
+GamemodeManager::with_defaults()          // survival/creative/adventure/spectator
+manager.register("bedwars", mechanics)    // runtime custom mode → id
+manager.get(name) / default_mode() / mechanics(name) / names()
+```
+
+### Network (low bandwidth)
+
+```rust
+Server::new(bind, motd, max_players, chunk_cache, stop)
+    .with_compression(256)        // zlib frames ≥ N bytes (0 = off)
+    .with_gamemodes("survival")   // enable multi-mode network
+```
+
+Config (`server.toml`):
+
+```toml
+[network]
+compression_threshold = 256   # 0 = disable
+batch_packets = true
+gamemodes_enabled = true
+gamemode_default = "survival"
+```
 
 ## C FFI (core)
 

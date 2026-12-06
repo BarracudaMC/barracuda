@@ -128,9 +128,20 @@
               <tr><td><code>Barracuda.schedule_repeating(ms, fn)</code></td><td>Repeating timer.</td></tr>
               <tr><td><code>Barracuda.player(id)</code></td><td>Low-level player handle.</td></tr>
               <tr><td><code>Barracuda.log(level, msg)</code></td><td>Log at <code>info</code>, <code>warn</code> or <code>error</code>.</td></tr>
+              <tr><td><code>Barracuda.register_gamemode(name, opts)</code></td><td>Register a custom gamemode (bedwars, guilds, …) → id.</td></tr>
+              <tr><td><code>Barracuda.gamemodes()</code></td><td>List registered gamemode names.</td></tr>
             </tbody>
           </table>
         </div>
+        <p>Ship modes are <code>survival</code>, <code>creative</code>, <code>adventure</code>, <code>spectator</code>. Script your own in <code>.luamc</code>:</p>
+        <pre><code>barracuda.register_gamemode("bedwars", {
+    pvp = true, pve = false, hunger = false,
+})</code></pre>
+        <p>Enable the multi-mode network and packet compression in <code>server.toml</code>:</p>
+        <pre><code>[network]
+compression_threshold = 256
+gamemodes_enabled = true
+gamemode_default = "survival"</code></pre>
       </div>
     </section>
   </main>

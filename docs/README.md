@@ -7,7 +7,7 @@ Java (launcher) + LuaJIT (`.luamc` scripts with hot reload).
 ## Contents
 
 - [architecture.md](architecture.md) — layers, data flow, diagrams
-- [api.md](api.md) — Lua `.luamc` API, Rust engine API, C FFI
+- [api.md](api.md) — Lua `.luamc` API (incl. `register_gamemode`), Rust engine API, C FFI
 - [optimizations.md](optimizations.md) — all 49 optimizations
 - [diagrams/](diagrams/) — Mermaid source (`.mmd`)
 - [site/index.html](site/index.html) — interactive PL/EN site

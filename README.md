@@ -51,6 +51,8 @@ end)
 - **Safe by construction** — bounds-checked bytes; no `unwrap`/`panic` on packet input; Lua sandbox + instruction quota.
 - **Polyglot** — Rust engine, C core, Java launcher, TypeScript dashboard, Python tooling.
 - **Intelligent auto-moderator** — fuses rules, statistics and learned signatures into explainable tiered actions (see `crates/server/src/auto_moderator.rs`).
+- **Multi-gamemode network** — one instance, many modes; ships survival/creative/adventure/spectator, players script bedwars/guilds in `.luamc` via `barracuda.register_gamemode`.
+- **Low-bandwidth network** — optional zlib packet compression (`network.compression_threshold`) and packet batching.
 
 ## Architecture
 

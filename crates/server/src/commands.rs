@@ -129,7 +129,7 @@ fn cmd_mode(args: &[String]) -> String {
     if args.is_empty() {
         return "usage: /mode <survival|creative|adventure|pvp|skyblock>".into();
     }
-    let name = args[0].as_str();
+    let name = args.first().map(String::as_str).unwrap_or("");
     let valid = ["survival", "creative", "adventure", "pvp", "skyblock"];
     if valid.contains(&name) {
         format!("gamemode set to {}", name)

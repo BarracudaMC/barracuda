@@ -569,7 +569,7 @@ mod tests {
     fn chunk_data_carries_blob() {
         let blob = [1u8, 2, 3, 4];
         let cd = chunk_data(0, 0, &blob);
-        assert!(cd.windows(4).any(|w| w == &blob) || cd.len() > 20);
+        assert!(cd.windows(4).any(|w| w == blob) || cd.len() > 20);
     }
 
     #[test]

@@ -96,7 +96,7 @@ pub struct Gamemode {
 pub struct GamemodeManager {
     modes: Vec<Gamemode>,
     by_name: HashMap<String, u32>,
-    default: String,
+    default: Gamemode,
 }
 
 impl Default for GamemodeManager {
@@ -108,12 +108,14 @@ impl Default for GamemodeManager {
 impl GamemodeManager {
     /// Built-in modes: survival(0), creative(1), adventure(2), pvp(3), skyblock(4).
     pub fn with_defaults() -> Self {
+        let survival = Gamemode {
+            name: "survival".into(),
+            id: 0,
+            mechanics: Mechanics::survival(),
+        };
+        let default = survival.clone();
         let modes = vec![
-            Gamemode {
-                name: "survival".into(),
-                id: 0,
-                mechanics: Mechanics::survival(),
-            },
+            survival,
             Gamemode {
                 name: "creative".into(),
                 id: 1,
@@ -139,14 +141,14 @@ impl GamemodeManager {
         Self {
             modes,
             by_name,
-            default: "survival".into(),
+            default,
         }
     }
 
     /// Set the default mode name (must exist).
     pub fn set_default(&mut self, name: &str) {
-        if self.by_name.contains_key(name) {
-            self.default = name.to_string();
+        if let Some(m) = self.get(name) {
+            self.default = m.clone();
         }
     }
 
@@ -158,7 +160,7 @@ impl GamemodeManager {
 
     /// The default mode.
     pub fn default_mode(&self) -> &Gamemode {
-        self.get(&self.default).unwrap_or(&self.modes[0])
+        &self.default
     }
 
     /// List mode names (for `/mode list`).
@@ -170,7 +172,7 @@ impl GamemodeManager {
     pub fn mechanics(&self, name: &str) -> Mechanics {
         self.get(name)
             .map(|m| m.mechanics)
-            .unwrap_or_else(|| self.default_mode().mechanics)
+            .unwrap_or(self.default.mechanics)
     }
 }
 

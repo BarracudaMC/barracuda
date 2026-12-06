@@ -479,7 +479,7 @@ mod tests {
             ..Default::default()
         };
         let d = m.observe("x", &cheat);
-        assert!(!d.reasons.is_empty());
+        assert_ne!(d.reasons.len(), 0);
         assert!(d.evidence.iter().any(|v| v.code == "reach"));
     }
 }

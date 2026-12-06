@@ -46,15 +46,16 @@ tasks.register('fatJar', Jar) {
     manifest {
         attributes 'Main-Class': 'com.barracuda.launcher.Main'
     }
-    // Bundle native libs so JNA can extract them at runtime. JNA looks up
-    // resources at com/sun/jna/<os>-<arch>/<libname>.so, so place the engine
-    // library there under the name JNA expects (barracuda_engine).
+    // Bundle the native engine so JNA can extract it at runtime. JNA looks up
+    // resources at com/sun/jna/<os>-<arch>/<libname>.so and the launcher loads
+    // "barracuda_engine", so ship cargo's libengine.so under that name.
     from('../target/release') {
-        include 'libbarracuda_engine.so'
+        include 'libengine.so'
+        rename 'libengine.so', 'libbarracuda_engine.so'
         into 'com/sun/jna/linux-x86-64'
     }
     from('../dist/lib') {
-        include '*.so'
+        include 'libbarracuda_engine.so'
         into 'com/sun/jna/linux-x86-64'
     }
 }

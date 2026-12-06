@@ -7,7 +7,7 @@
 FROM rust:1.83-slim-bookworm AS rust-build
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        cmake ninja-build pkg-config libzstd-dev libio-uring-dev ca-certificates \
+        cmake ninja-build pkg-config libzstd-dev liburing-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends gradle \
 # ---- stage 3: runtime ----
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libzstd1 libio-uring1 ca-certificates \
+        libzstd1 liburing1 ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home barracuda
 WORKDIR /app

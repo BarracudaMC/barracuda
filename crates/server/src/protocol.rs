@@ -212,7 +212,10 @@ fn dimension_type_nbt() -> Value {
         ("coordinate_scale".into(), Value::Double(1.0)),
         ("ambient_light".into(), Value::Float(0.0)),
         ("logical_height".into(), Value::Int(384)),
-        ("effects".into(), Value::String("minecraft:overworld".into())),
+        (
+            "effects".into(),
+            Value::String("minecraft:overworld".into()),
+        ),
         (
             "infiniburn".into(),
             Value::String("#minecraft:infiniburn_overworld".into()),
@@ -259,7 +262,11 @@ pub fn registry_data(registry_id: &str, entry_id: &str, data: &Value) -> Vec<u8>
 /// Packets to send during configuration: registries + finish.
 pub fn config_packets() -> Vec<Vec<u8>> {
     vec![
-        registry_data("minecraft:dimension_type", "minecraft:overworld", &dimension_type_nbt()),
+        registry_data(
+            "minecraft:dimension_type",
+            "minecraft:overworld",
+            &dimension_type_nbt(),
+        ),
         registry_data("minecraft:biome", "minecraft:plains", &biome_nbt()),
         finish_configuration(),
     ]

@@ -7,3 +7,16 @@ rules:
     config:
       policies:
         "*": any
+  # Accepted, documented tradeoffs for a public community repo:
+  # - dangerous-triggers: pull_request_target/issue_comment are used only with
+  #   read-only contents + write to issues/PRs for labeling and contributor
+  #   automation; no checkout of untrusted code with secrets.
+  dangerous-triggers:
+    ignore:
+      - all-contributors.yml
+      - pr-title.yml
+  # - cache-poisoning: release build caches are non-sensitive and reproducible.
+  cache-poisoning:
+    ignore:
+      - release-please.yml
+      - release.yml

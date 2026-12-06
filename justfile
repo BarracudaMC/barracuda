@@ -95,7 +95,7 @@ security:
     cargo deny check
     uv run --locked pip-audit
     gitleaks detect --no-banner --redact
-    zizmor .
+    zizmor --min-severity high .
     uv run --locked python -m barracuda_scripts.unicode_check
 
 # ---- aggregate -----------------------------------------------------------

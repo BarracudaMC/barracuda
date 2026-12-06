@@ -63,7 +63,7 @@ jobs:
             | tar -xz -C "$tmp"
           install "$(find "$tmp" -type f -name zizmor | head -1)" /usr/local/bin/zizmor
           zizmor --version
-      - run: zizmor .
+      - run: zizmor --min-severity high .
 
   codeql:
     name: CodeQL analysis

@@ -20,7 +20,7 @@ ruff = "0.7.4"
 taplo = "0.9.3"
 # Security / supply-chain gates.
 gitleaks = "8.21.2"
-zizmor = { version = "1.0.0", backend = "cargo" }
+zizmor = "cargo:zizmor"
 cargo-deny = { version = "0.16.3", backend = "cargo" }
 cargo-audit = { version = "0.21.0", backend = "cargo" }
 

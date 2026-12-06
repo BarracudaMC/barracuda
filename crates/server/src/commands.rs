@@ -127,10 +127,10 @@ fn cmd_reload(_args: &[String]) -> String {
 }
 fn cmd_mode(args: &[String]) -> String {
     if args.is_empty() {
-        return "usage: /mode <survival|creative|adventure|pvp|skyblock>".into();
+        return "usage: /mode <survival|creative|adventure|spectator>".into();
     }
     let name = args.first().map(String::as_str).unwrap_or("");
-    let valid = ["survival", "creative", "adventure", "pvp", "skyblock"];
+    let valid = ["survival", "creative", "adventure", "spectator"];
     if valid.contains(&name) {
         format!("gamemode set to {}", name)
     } else {

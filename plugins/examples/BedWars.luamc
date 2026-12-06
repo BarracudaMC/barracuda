@@ -1,0 +1,31 @@
+-- Custom gamemode example: Bed Wars.
+-- We ship only survival/creative/adventure/spectator; players script modes
+-- like this in .luamc. Register with barracuda.register_gamemode and the
+-- engine assigns the mode id on join / via /mode.
+--
+--   local BedWars = require("BedWars")
+--   BedWars.enable()
+
+local BedWars = {}
+
+local MODE_NAME = "bedwars"
+
+local function enable()
+    -- Mechanics: pvp on, no mobs, keep inventory off, hunger off, no flight.
+    barracuda.register_gamemode(MODE_NAME, {
+        pvp = true,
+        pve = false,
+        creative = false,
+        keep_inventory = false,
+        hunger = false,
+        flight = false,
+        spectator = false,
+    })
+    barracuda.log("INFO", "registered gamemode: " .. MODE_NAME)
+end
+
+function BedWars.enable()
+    enable()
+end
+
+return BedWars

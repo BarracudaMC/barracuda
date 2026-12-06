@@ -28,6 +28,8 @@ pub struct Mechanics {
     pub hunger: bool,
     /// Allow flight (creative or granted).
     pub flight: bool,
+    /// Spectator: invisible, noclip, no interaction.
+    pub spectator: bool,
 }
 
 impl Mechanics {
@@ -39,6 +41,7 @@ impl Mechanics {
             keep_inventory: false,
             hunger: true,
             flight: false,
+            spectator: false,
         }
     }
     const fn creative() -> Self {
@@ -49,6 +52,7 @@ impl Mechanics {
             keep_inventory: true,
             hunger: false,
             flight: true,
+            spectator: false,
         }
     }
     const fn adventure() -> Self {
@@ -59,26 +63,18 @@ impl Mechanics {
             keep_inventory: true,
             hunger: true,
             flight: false,
+            spectator: false,
         }
     }
-    const fn pvp() -> Self {
-        Self {
-            pvp: true,
-            pve: false,
-            creative: false,
-            keep_inventory: false,
-            hunger: true,
-            flight: false,
-        }
-    }
-    const fn skyblock() -> Self {
+    const fn spectator() -> Self {
         Self {
             pvp: false,
-            pve: true,
+            pve: false,
             creative: false,
             keep_inventory: true,
-            hunger: true,
-            flight: false,
+            hunger: false,
+            flight: true,
+            spectator: true,
         }
     }
 }
@@ -106,7 +102,9 @@ impl Default for GamemodeManager {
 }
 
 impl GamemodeManager {
-    /// Built-in modes: survival(0), creative(1), adventure(2), pvp(3), skyblock(4).
+    /// Built-in vanilla modes: survival(0), creative(1), adventure(2),
+    /// spectator(3). Custom modes (bedwars, guilds, ...) are registered at
+    /// runtime from `.luamc` scripts via `barracuda.register_gamemode`.
     pub fn with_defaults() -> Self {
         let survival = Gamemode {
             name: "survival".into(),
@@ -127,14 +125,9 @@ impl GamemodeManager {
                 mechanics: Mechanics::adventure(),
             },
             Gamemode {
-                name: "pvp".into(),
+                name: "spectator".into(),
                 id: 3,
-                mechanics: Mechanics::pvp(),
-            },
-            Gamemode {
-                name: "skyblock".into(),
-                id: 4,
-                mechanics: Mechanics::skyblock(),
+                mechanics: Mechanics::spectator(),
             },
         ];
         let by_name = modes.iter().map(|m| (m.name.clone(), m.id)).collect();
@@ -143,6 +136,29 @@ impl GamemodeManager {
             by_name,
             default,
         }
+    }
+
+    /// Register a custom gamemode at runtime (from Lua). Returns its new id.
+    /// Re-registering an existing name updates its mechanics.
+    pub fn register(&mut self, name: &str, mechanics: Mechanics) -> u32 {
+        if let Some(existing) = self.get_mut(name) {
+            existing.mechanics = mechanics;
+            return existing.id;
+        }
+        let id = self.modes.len() as u32;
+        self.modes.push(Gamemode {
+            name: name.to_string(),
+            id,
+            mechanics,
+        });
+        self.by_name.insert(name.to_string(), id);
+        id
+    }
+
+    /// Look up a mode by name for mutation.
+    fn get_mut(&mut self, name: &str) -> Option<&mut Gamemode> {
+        let id = *self.by_name.get(name)?;
+        self.modes.iter_mut().find(|m| m.id == id)
     }
 
     /// Set the default mode name (must exist).
@@ -183,10 +199,19 @@ mod tests {
     #[test]
     fn defaults_present() {
         let m = GamemodeManager::with_defaults();
-        assert_eq!(m.names().len(), 5);
+        assert_eq!(m.names().len(), 4);
         assert_eq!(m.default_mode().name, "survival");
         assert!(m.mechanics("creative").creative);
-        assert!(m.mechanics("pvp").pvp);
+        assert!(m.mechanics("spectator").spectator);
+    }
+
+    #[test]
+    fn register_custom() {
+        let mut m = GamemodeManager::with_defaults();
+        let id = m.register("bedwars", Mechanics::survival());
+        assert_eq!(m.names().len(), 5);
+        assert!(m.get("bedwars").is_some());
+        assert_eq!(m.get("bedwars").map(|g| g.id), Some(id));
     }
 
     #[test]

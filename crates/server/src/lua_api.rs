@@ -7,6 +7,7 @@
 
 #![allow(missing_docs)]
 
+use crate::gamemode::{GamemodeManager, Mechanics};
 use mlua::{Lua, Table};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -19,6 +20,8 @@ pub struct SharedCtx {
     pub next_player: u32,
     pub next_entity: u32,
     pub log: Vec<String>,
+    /// Custom gamemodes registered by `.luamc` scripts (bedwars, guilds, ...).
+    pub gamemodes: GamemodeManager,
 }
 
 pub struct PlayerNet {
@@ -46,6 +49,7 @@ impl SharedCtx {
             next_player: 1,
             next_entity: 1,
             log: Vec::new(),
+            gamemodes: GamemodeManager::with_defaults(),
         }
     }
 
@@ -106,6 +110,56 @@ pub fn register<'lua>(lua: &'lua Lua, shared: &Shared) -> mlua::Result<()> {
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .spawn_player(&name);
             Ok(id)
+        })?,
+    )?;
+
+    // barracuda.register_gamemode(name, {pvp=,pve=,creative=,keep_inventory=,
+    //   hunger=,flight=,spectator=}) -> id
+    // Define custom modes (bedwars, guilds, ...) from .luamc; we ship only
+    // survival/creative/adventure/spectator.
+    let s_gm = shared.clone();
+    b.set(
+        "register_gamemode",
+        lua.create_function(move |_, (name, opts): (String, Table)| {
+            let get = |k: &str, d: bool| opts.get::<_, bool>(k).unwrap_or(d);
+            let mech = Mechanics {
+                pvp: get("pvp", true),
+                pve: get("pve", true),
+                creative: get("creative", false),
+                keep_inventory: get("keep_inventory", false),
+                hunger: get("hunger", true),
+                flight: get("flight", false),
+                spectator: get("spectator", false),
+            };
+            let id = s_gm
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .gamemodes
+                .register(&name, mech);
+            Ok(id)
+        })?,
+    )?;
+
+    // barracuda.gamemodes() -> { "survival", "creative", ... }
+    let s_gm2 = shared.clone();
+    b.set(
+        "gamemodes",
+        lua.create_function(move |lua, ()| {
+            let guard = s_gm2
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            let names: Vec<String> = guard
+                .gamemodes
+                .names()
+                .into_iter()
+                .map(String::from)
+                .collect();
+            drop(guard);
+            let t = lua.create_table()?;
+            for n in names {
+                t.push(n)?;
+            }
+            Ok(t)
         })?,
     )?;
 

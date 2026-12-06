@@ -40,6 +40,8 @@ compression_threshold = 256   # zlib-compress frames >= N bytes (0 = off) — lo
 batch_packets = true          # coalesce small packets per flush
 
 # Multi-gamemode network: one instance, many modes with distinct mechanics.
+# We ship survival/creative/adventure/spectator; players script custom modes
+# (bedwars, guilds, ...) in .luamc via barracuda.register_gamemode.
 # Players get `gamemode_default` on join; switch with /mode <name>.
 gamemodes_enabled = false
-gamemode_default = "survival"   # survival | creative | adventure | pvp | skyblock
+gamemode_default = "survival"   # survival | creative | adventure | spectator

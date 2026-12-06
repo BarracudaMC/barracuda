@@ -7,7 +7,7 @@
 FROM rust:1.89-slim-bookworm AS rust-build
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        cmake ninja-build pkg-config libzstd-dev liblua5.1-0-dev lua5.1 ca-certificates \
+        build-essential cmake ninja-build pkg-config libzstd-dev liblua5.1-0-dev lua5.1 ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates

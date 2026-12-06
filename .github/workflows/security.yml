@@ -36,10 +36,8 @@ jobs:
         with:
           install: true
           cache: true
-      - name: cargo audit + deny
-        run: |
-          cargo audit
-          cargo deny check
+      - name: cargo deny (advisories, licenses, bans, sources)
+        run: cargo deny check
 
   python-audit:
     name: Python dependency audit
@@ -60,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install zizmor (free CLI)
         run: |
-          curl -sSfL https://github.com/woodruffw/zizmor/releases/download/v1.0.0/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+          curl -sSfL https://github.com/woodruffw/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz \
             | tar -xz -C /usr/local/bin --strip-components=1 zizmor
           zizmor --version
       - run: zizmor .

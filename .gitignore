@@ -60,4 +60,6 @@ config.toml
 Thumbs.db
 
 # ---- Generated ----
-.barracuda/
+.barracuda/*
+!.barracuda/schema/
+!.barracuda/schema/events.json

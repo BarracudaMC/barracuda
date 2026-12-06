@@ -1,0 +1,4138 @@
+{
+  "protocol": 763,
+  "version": "1.21",
+  "events": {
+    "packet.clientbound.JoinGame": {
+      "entity_id": "i32",
+      "is_hardcore": "bool",
+      "gamemode": "i32",
+      "previous_gamemode": "i32",
+      "world_names": "array<string>",
+      "dimension_codec": "nbt",
+      "world_name": "string",
+      "hashed_seed": "i64",
+      "max_players": "varint",
+      "view_distance": "varint",
+      "simulation_distance": "varint",
+      "reduced_debug_info": "bool",
+      "enable_respawn_screen": "bool",
+      "is_debug": "bool",
+      "is_flat": "bool",
+      "death_location": "opt<block_pos>",
+      "portal_cooldown": "varint"
+    },
+    "packet.clientbound.PlayerPositionAndLook": {
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "yaw": "f32",
+      "pitch": "f32",
+      "flags": "u8",
+      "teleport_id": "varint",
+      "dismount_vehicle": "bool"
+    },
+    "packet.clientbound.ChatMessage": {
+      "json": "nbt",
+      "position": "u8",
+      "sender": "opt<uuid>",
+      "target": "opt<uuid>"
+    },
+    "packet.clientbound.SetEntityData": {
+      "entity_id": "varint",
+      "metadata": "nbt"
+    },
+    "packet.clientbound.SpawnEntity": {
+      "entity_id": "varint",
+      "uuid": "uuid",
+      "type": "varint",
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "yaw": "f32",
+      "pitch": "f32",
+      "head_yaw": "f32",
+      "data": "varint",
+      "velocity_x": "i16",
+      "velocity_y": "i16",
+      "velocity_z": "i16"
+    },
+    "packet.clientbound.EntityTeleport": {
+      "entity_id": "varint",
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "yaw": "f32",
+      "pitch": "f32",
+      "on_ground": "bool"
+    },
+    "packet.clientbound.EntityVelocity": {
+      "entity_id": "varint",
+      "velocity_x": "i16",
+      "velocity_y": "i16",
+      "velocity_z": "i16"
+    },
+    "packet.clientbound.SetHealth": {
+      "health": "f32",
+      "food": "varint",
+      "saturation": "f32"
+    },
+    "packet.clientbound.SetExperience": {
+      "experience_bar": "f32",
+      "level": "varint",
+      "total_experience": "varint"
+    },
+    "packet.clientbound.SetInventory": {
+      "window_id": "u8",
+      "state_id": "varint",
+      "slots": "nbt",
+      "cursor": "nbt"
+    },
+    "packet.clientbound.SetSlot": {
+      "window_id": "u8",
+      "state_id": "varint",
+      "slot": "i16",
+      "item": "nbt"
+    },
+    "packet.clientbound.SetContent": {
+      "window_id": "varint",
+      "state_id": "varint",
+      "slots": "nbt",
+      "cursor": "nbt"
+    },
+    "packet.clientbound.OpenScreen": {
+      "window_id": "varint",
+      "window_type": "varint",
+      "title": "nbt"
+    },
+    "packet.clientbound.CloseScreen": {
+      "window_id": "varint"
+    },
+    "packet.clientbound.BlockUpdate": {
+      "pos": "block_pos",
+      "block": "varint"
+    },
+    "packet.clientbound.ChunkData": {
+      "chunk_x": "i32",
+      "chunk_z": "i32",
+      "heightmaps": "nbt",
+      "data": "bytes",
+      "block_entities": "nbt",
+      "trust_edges": "bool",
+      "sky_light_mask": "array<i64>",
+      "block_light_mask": "array<i64>",
+      "empty_sky_light_mask": "array<i64>",
+      "empty_block_light_mask": "array<i64>",
+      "sky_light": "array<bytes>",
+      "block_light": "array<bytes>"
+    },
+    "packet.clientbound.UnloadChunk": {
+      "chunk_x": "i32",
+      "chunk_z": "i32"
+    },
+    "packet.clientbound.BlockChange": {
+      "chunk_x": "i32",
+      "chunk_y": "i32",
+      "chunk_z": "i32",
+      "block": "varint"
+    },
+    "packet.clientbound.MultiBlockChange": {
+      "chunk_x": "i32",
+      "chunk_z": "i32",
+      "records": "bytes"
+    },
+    "packet.clientbound.SpawnParticle": {
+      "particle_id": "varint",
+      "long_distance": "bool",
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "offset_x": "f32",
+      "offset_y": "f32",
+      "offset_z": "f32",
+      "data": "f32",
+      "count": "i32",
+      "data_extra": "opt<varint>"
+    },
+    "packet.clientbound.PlaySound": {
+      "sound_id": "varint",
+      "category": "varint",
+      "x": "i32",
+      "y": "i32",
+      "z": "i32",
+      "volume": "f32",
+      "pitch": "f32",
+      "seed": "i64"
+    },
+    "packet.clientbound.StopSound": {
+      "flags": "u8",
+      "source": "opt<varint>",
+      "sound": "opt<varint>"
+    },
+    "packet.clientbound.SetTitle": {
+      "action": "varint",
+      "title": "nbt"
+    },
+    "packet.clientbound.SetSubtitle": {
+      "subtitle": "nbt"
+    },
+    "packet.clientbound.SetActionBar": {
+      "text": "nbt"
+    },
+    "packet.clientbound.SetTabList": {
+      "header": "nbt",
+      "footer": "nbt"
+    },
+    "packet.clientbound.PlayerInfo": {
+      "action": "u8",
+      "entries": "nbt"
+    },
+    "packet.clientbound.RemoveEntities": {
+      "entity_ids": "array<varint>"
+    },
+    "packet.clientbound.SetEntityMetadata": {
+      "entity_id": "varint",
+      "metadata": "nbt"
+    },
+    "packet.clientbound.AnimateEntity": {
+      "entity_id": "varint",
+      "animation": "u8"
+    },
+    "packet.clientbound.SetPassengers": {
+      "vehicle": "varint",
+      "passengers": "array<varint>"
+    },
+    "packet.clientbound.TeleportEntity": {
+      "entity_id": "varint",
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "yaw": "f32",
+      "pitch": "f32",
+      "on_ground": "bool"
+    },
+    "packet.clientbound.FaceEntity": {
+      "entity_id": "varint",
+      "type": "varint",
+      "x": "f64",
+      "y": "f64",
+      "z": "f64"
+    },
+    "packet.clientbound.SetCamera": {
+      "camera_entity": "varint"
+    },
+    "packet.clientbound.SetDifficulty": {
+      "difficulty": "u8",
+      "locked": "bool"
+    },
+    "packet.clientbound.SetBorder": {
+      "action": "varint",
+      "size": "opt<f64>",
+      "center_x": "opt<f64>",
+      "center_z": "opt<f64>",
+      "warning_blocks": "opt<varint>",
+      "warning_time": "opt<varint>"
+    },
+    "packet.clientbound.SetCooldown": {
+      "item_id": "varint",
+      "cooldown_ticks": "varint"
+    },
+    "packet.clientbound.SetSimulationDistance": {
+      "distance": "varint"
+    },
+    "packet.clientbound.SetViewDistance": {
+      "distance": "varint"
+    },
+    "packet.clientbound.CombatEvent": {
+      "event": "varint",
+      "player_id": "opt<varint>",
+      "entity_id": "opt<varint>",
+      "message": "opt<nbt>"
+    },
+    "packet.clientbound.DeathCombat": {
+      "player_id": "varint",
+      "message": "nbt"
+    },
+    "packet.clientbound.EndCombat": {
+      "duration": "varint",
+      "entity_id": "varint"
+    },
+    "packet.clientbound.EnterCombat": {},
+    "packet.clientbound.SetPassengersVehicle": {
+      "vehicle": "varint",
+      "passengers": "array<varint>"
+    },
+    "packet.clientbound.UpdateScore": {
+      "entity_name": "string",
+      "objective": "string",
+      "value": "varint",
+      "display_name": "opt<nbt>"
+    },
+    "packet.clientbound.ResetScore": {
+      "entity_name": "string",
+      "objective": "opt<string>"
+    },
+    "packet.clientbound.SetObjective": {
+      "objective_name": "string",
+      "mode": "u8",
+      "display_name": "opt<nbt>",
+      "display_type": "opt<u8>",
+      "number_format": "opt<u8>"
+    },
+    "packet.clientbound.RemoveObjective": {
+      "objective_name": "string"
+    },
+    "packet.clientbound.SetDisplayObjective": {
+      "slot": "u8",
+      "objective_name": "string"
+    },
+    "packet.clientbound.SetTeams": {
+      "team_name": "string",
+      "mode": "u8",
+      "display_name": "opt<nbt>",
+      "flags": "opt<u8>",
+      "players": "opt<array<string>>",
+      "color": "opt<varint>",
+      "prefix": "opt<nbt>",
+      "suffix": "opt<nbt>"
+    },
+    "packet.clientbound.RemoveTeams": {
+      "team_name": "string"
+    },
+    "packet.clientbound.ResourcePack": {
+      "url": "string",
+      "hash": "string",
+      "forced": "bool",
+      "prompt": "opt<nbt>"
+    },
+    "packet.clientbound.ResourcePackRemove": {},
+    "packet.clientbound.ServerLinks": {
+      "links": "nbt"
+    },
+    "packet.clientbound.ClearDialog": {},
+    "packet.clientbound.ShowDialog": {
+      "dialog": "nbt"
+    },
+    "packet.clientbound.SetCursorItem": {
+      "item": "nbt"
+    },
+    "packet.clientbound.SetPlayerInventory": {
+      "entity_id": "varint",
+      "slots": "nbt",
+      "cursor": "nbt"
+    },
+    "packet.clientbound.PickupItem": {
+      "collected": "varint",
+      "collector": "varint",
+      "amount": "varint"
+    },
+    "packet.clientbound.Explosion": {
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "radius": "f32",
+      "blocks": "opt<bytes>",
+      "player_velocity": "opt<f32>",
+      "fire": "bool",
+      "block_interaction": "varint"
+    },
+    "packet.clientbound.WorldEvent": {
+      "event_id": "varint",
+      "pos": "block_pos",
+      "data": "varint",
+      "global": "bool"
+    },
+    "packet.clientbound.GameEvent": {
+      "event": "u8",
+      "value": "varint"
+    },
+    "packet.clientbound.SetHeldItem": {
+      "slot": "varint"
+    },
+    "packet.clientbound.SetCarriedItem": {
+      "slot": "varint"
+    },
+    "packet.clientbound.SetScore": {
+      "entity": "string",
+      "objective": "string",
+      "value": "varint",
+      "display": "opt<nbt>"
+    },
+    "packet.clientbound.MapData": {
+      "map_id": "varint",
+      "scale": "u8",
+      "locked": "bool",
+      "icons": "opt<nbt>",
+      "color": "bytes"
+    },
+    "packet.clientbound.AwardStats": {
+      "stats": "nbt"
+    },
+    "packet.serverbound.TeleportConfirm": {
+      "teleport_id": "varint"
+    },
+    "packet.serverbound.ChatCommand": {
+      "command": "string",
+      "arguments": "array<nbt>"
+    },
+    "packet.serverbound.ChatMessage": {
+      "message": "string"
+    },
+    "packet.serverbound.PlayerPosition": {
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "on_ground": "bool"
+    },
+    "packet.serverbound.PlayerPositionAndRotation": {
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "yaw": "f32",
+      "pitch": "f32",
+      "on_ground": "bool"
+    },
+    "packet.serverbound.PlayerRotation": {
+      "yaw": "f32",
+      "pitch": "f32",
+      "on_ground": "bool"
+    },
+    "packet.serverbound.PlayerMovement": {
+      "on_ground": "bool"
+    },
+    "packet.serverbound.Sprint": {
+      "sprinting": "bool"
+    },
+    "packet.serverbound.PlayerAction": {
+      "action": "varint",
+      "pos": "block_pos",
+      "direction": "u8",
+      "sequence": "varint"
+    },
+    "packet.serverbound.PlayerCommand": {
+      "entity_id": "varint",
+      "action": "varint",
+      "jump_boost": "varint"
+    },
+    "packet.serverbound.PlayerInput": {
+      "forward": "f32",
+      "backward": "f32",
+      "left": "f32",
+      "right": "f32",
+      "jump": "bool",
+      "shift": "bool",
+      "sprint": "bool"
+    },
+    "packet.serverbound.Interact": {
+      "entity_id": "varint",
+      "type": "varint",
+      "target_x": "opt<f32>",
+      "target_y": "opt<f32>",
+      "target_z": "opt<f32>",
+      "hand": "opt<u8>",
+      "sneaking": "bool"
+    },
+    "packet.serverbound.InteractBlock": {
+      "hand": "varint",
+      "pos": "block_pos",
+      "direction": "varint",
+      "cursor_x": "f32",
+      "cursor_y": "f32",
+      "cursor_z": "f32",
+      "inside_block": "bool",
+      "sequence": "varint"
+    },
+    "packet.serverbound.InteractItem": {
+      "hand": "varint",
+      "sequence": "varint"
+    },
+    "packet.serverbound.UseItem": {
+      "hand": "varint",
+      "sequence": "varint"
+    },
+    "packet.serverbound.PlayerAbilities": {
+      "flags": "u8"
+    },
+    "packet.serverbound.ClientStatus": {
+      "action": "varint"
+    },
+    "packet.serverbound.ClientSettings": {
+      "locale": "string",
+      "view_distance": "u8",
+      "chat_mode": "varint",
+      "chat_colors": "bool",
+      "display_skin": "u8",
+      "main_hand": "varint",
+      "text_filtering": "bool",
+      "allow_server_listings": "bool"
+    },
+    "packet.serverbound.PluginMessage": {
+      "channel": "string",
+      "data": "bytes"
+    },
+    "packet.serverbound.KeepAlive": {
+      "id": "i64"
+    },
+    "packet.serverbound.Pong": {
+      "id": "i64"
+    },
+    "packet.serverbound.VehicleMove": {
+      "x": "f64",
+      "y": "f64",
+      "z": "f64",
+      "yaw": "f32",
+      "pitch": "f32"
+    },
+    "packet.serverbound.SteerBoat": {
+      "left": "bool",
+      "right": "bool"
+    },
+    "packet.serverbound.PickItem": {
+      "slot": "varint"
+    },
+    "packet.serverbound.CraftRecipe": {
+      "window_id": "u8",
+      "recipe": "varint",
+      "make_all": "bool"
+    },
+    "packet.serverbound.RecipeBook": {
+      "book_type": "varint",
+      "recipe_id": "varint",
+      "filtering": "bool"
+    },
+    "packet.serverbound.SetBeacon": {
+      "primary": "opt<varint>",
+      "secondary": "opt<varint>"
+    },
+    "packet.serverbound.SetCommandBlock": {
+      "pos": "block_pos",
+      "command": "string",
+      "mode": "varint",
+      "flags": "u8"
+    },
+    "packet.serverbound.SetCommandMinecart": {
+      "entity_id": "varint",
+      "command": "string",
+      "track_output": "bool"
+    },
+    "packet.serverbound.SetCreativeModeSlot": {
+      "slot": "i16",
+      "item": "nbt"
+    },
+    "packet.serverbound.SetDifficulty": {
+      "difficulty": "u8"
+    },
+    "packet.serverbound.SetJigsawBlock": {
+      "pos": "block_pos",
+      "name": "string",
+      "target": "string",
+      "pool": "string",
+      "final_state": "string",
+      "joint": "string"
+    },
+    "packet.serverbound.SetStructureBlock": {
+      "pos": "block_pos",
+      "action": "u8",
+      "mode": "u8",
+      "name": "string",
+      "offset_x": "i8",
+      "offset_y": "i8",
+      "offset_z": "i8",
+      "size_x": "i8",
+      "size_y": "i8",
+      "size_z": "i8",
+      "mirror": "u8",
+      "rotation": "u8",
+      "integrity": "f32",
+      "seed": "i64",
+      "flags": "u8"
+    },
+    "packet.serverbound.SetTestBlock": {
+      "pos": "block_pos",
+      "mode": "varint"
+    },
+    "packet.serverbound.TestInstanceBlockAction": {
+      "pos": "block_pos",
+      "action": "varint",
+      "data": "nbt"
+    },
+    "packet.serverbound.SelectTrade": {
+      "slot": "varint"
+    },
+    "packet.serverbound.SetRecipeBook": {
+      "book_type": "varint",
+      "filtering": "bool"
+    },
+    "packet.serverbound.PlayerSession": {
+      "session_id": "uuid",
+      "expires": "i64",
+      "key": "bytes",
+      "signature": "bytes"
+    },
+    "packet.serverbound.ChunkBatchReceived": {
+      "chunks_per_tick": "f32"
+    },
+    "packet.serverbound.DebugPacket": {
+      "channel": "string",
+      "data": "bytes"
+    },
+    "packet.serverbound.PaddleBoat": {
+      "left": "bool",
+      "right": "bool"
+    },
+    "packet.serverbound.PickItemFromBlock": {
+      "pos": "block_pos"
+    },
+    "packet.serverbound.PlayerLoaded": {},
+    "packet.serverbound.SetBeaconEffect": {
+      "primary": "opt<varint>",
+      "secondary": "opt<varint>"
+    },
+    "packet.serverbound.UpdateSign": {
+      "pos": "block_pos",
+      "front": "bool",
+      "line1": "nbt",
+      "line2": "nbt",
+      "line3": "nbt",
+      "line4": "nbt"
+    },
+    "packet.serverbound.UpdateCommandBlock": {
+      "pos": "block_pos",
+      "command": "string",
+      "mode": "varint",
+      "flags": "u8"
+    },
+    "packet.serverbound.UpdateCommandBlockMinecart": {
+      "entity_id": "varint",
+      "command": "string",
+      "track_output": "bool"
+    },
+    "packet.serverbound.UpdateJigsawBlock": {
+      "pos": "block_pos",
+      "name": "string",
+      "target": "string",
+      "pool": "string",
+      "final_state": "string",
+      "joint": "string"
+    },
+    "packet.serverbound.UpdateStructureBlock": {
+      "pos": "block_pos",
+      "action": "u8",
+      "mode": "u8",
+      "name": "string",
+      "offset_x": "i8",
+      "offset_y": "i8",
+      "offset_z": "i8",
+      "size_x": "i8",
+      "size_y": "i8",
+      "size_z": "i8",
+      "mirror": "u8",
+      "rotation": "u8",
+      "integrity": "f32",
+      "seed": "i64",
+      "flags": "u8"
+    },
+    "player.join": {
+      "player": "PlayerRef"
+    },
+    "player.leave": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "player.chat": {
+      "player": "PlayerRef",
+      "message": "string",
+      "cancel": "bool"
+    },
+    "player.command": {
+      "player": "PlayerRef",
+      "command": "string",
+      "args": "array<string>",
+      "cancel": "bool"
+    },
+    "player.move": {
+      "player": "PlayerRef",
+      "from": "Vec3",
+      "to": "Vec3"
+    },
+    "player.teleport": {
+      "player": "PlayerRef",
+      "to": "Vec3",
+      "cause": "string"
+    },
+    "player.spawn": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "player.respawn": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "player.death": {
+      "player": "PlayerRef",
+      "source": "DamageSource",
+      "keep_inventory": "bool"
+    },
+    "player.damage": {
+      "player": "PlayerRef",
+      "amount": "f32",
+      "source": "DamageSource",
+      "cancel": "bool"
+    },
+    "player.heal": {
+      "player": "PlayerRef",
+      "amount": "f32"
+    },
+    "player.health_change": {
+      "player": "PlayerRef",
+      "before": "f32",
+      "after": "f32"
+    },
+    "player.food_change": {
+      "player": "PlayerRef",
+      "before": "varint",
+      "after": "varint"
+    },
+    "player.xp_change": {
+      "player": "PlayerRef",
+      "before": "f32",
+      "after": "f32",
+      "level": "varint"
+    },
+    "player.level_up": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.gamemode_change": {
+      "player": "PlayerRef",
+      "before": "varint",
+      "after": "varint"
+    },
+    "player.gamemode.survival": {
+      "player": "PlayerRef"
+    },
+    "player.gamemode.creative": {
+      "player": "PlayerRef"
+    },
+    "player.gamemode.adventure": {
+      "player": "PlayerRef"
+    },
+    "player.gamemode.spectator": {
+      "player": "PlayerRef"
+    },
+    "player.jump": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "player.fall": {
+      "player": "PlayerRef",
+      "distance": "f32"
+    },
+    "player.land": {
+      "player": "PlayerRef",
+      "pos": "Vec3",
+      "fall_distance": "f32"
+    },
+    "player.swim": {
+      "player": "PlayerRef"
+    },
+    "player.sprint": {
+      "player": "PlayerRef",
+      "sprinting": "bool"
+    },
+    "player.sneak": {
+      "player": "PlayerRef",
+      "sneaking": "bool"
+    },
+    "player.vehicle_enter": {
+      "player": "PlayerRef",
+      "vehicle": "EntityRef"
+    },
+    "player.vehicle_exit": {
+      "player": "PlayerRef",
+      "vehicle": "EntityRef"
+    },
+    "player.interact": {
+      "player": "PlayerRef",
+      "target": "EntityRef",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "player.interact_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "player.interact_item": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "player.attack": {
+      "player": "PlayerRef",
+      "target": "EntityRef",
+      "cancel": "bool"
+    },
+    "player.swing": {
+      "player": "PlayerRef",
+      "hand": "varint"
+    },
+    "player.item_use": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "player.item_drop": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "drop_all": "bool"
+    },
+    "player.item_pickup": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.item_consume": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.brewing": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.fishing": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.inventory_open": {
+      "player": "PlayerRef",
+      "window_id": "varint"
+    },
+    "player.inventory_close": {
+      "player": "PlayerRef",
+      "window_id": "varint"
+    },
+    "player.inventory_click": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "item": "ItemStack",
+      "cancel": "bool"
+    },
+    "player.hotbar_switch": {
+      "player": "PlayerRef",
+      "slot": "varint"
+    },
+    "player.creative_pick": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.tab_complete": {
+      "player": "PlayerRef",
+      "text": "string",
+      "cancel": "bool"
+    },
+    "player.skin_change": {
+      "player": "PlayerRef"
+    },
+    "player.custom_name": {
+      "player": "PlayerRef",
+      "name": "string"
+    },
+    "player.display_name": {
+      "player": "PlayerRef",
+      "name": "string"
+    },
+    "player.list_name": {
+      "player": "PlayerRef",
+      "name": "string"
+    },
+    "player.kick": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "player.ban": {
+      "player": "PlayerRef",
+      "reason": "string",
+      "duration": "i64"
+    },
+    "player.pardon": {
+      "player": "PlayerRef"
+    },
+    "player.op": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.deop": {
+      "player": "PlayerRef"
+    },
+    "player.whitelist_add": {
+      "player": "PlayerRef"
+    },
+    "player.whitelist_remove": {
+      "player": "PlayerRef"
+    },
+    "player.sleep": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.wake": {
+      "player": "PlayerRef"
+    },
+    "player.bed_enter": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.bed_exit": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.food_exhaustion": {
+      "player": "PlayerRef",
+      "exhaustion": "f32"
+    },
+    "player.starvation": {
+      "player": "PlayerRef"
+    },
+    "player.drown": {
+      "player": "PlayerRef"
+    },
+    "player.suffocate": {
+      "player": "PlayerRef"
+    },
+    "player.freeze": {
+      "player": "PlayerRef"
+    },
+    "player.lightning": {
+      "player": "PlayerRef"
+    },
+    "player.achievement": {
+      "player": "PlayerRef",
+      "achievement": "string"
+    },
+    "player.statistic": {
+      "player": "PlayerRef",
+      "stat": "string",
+      "value": "varint"
+    },
+    "player.advancement": {
+      "player": "PlayerRef",
+      "advancement": "string"
+    },
+    "player.recipe_unlock": {
+      "player": "PlayerRef",
+      "recipe": "string"
+    },
+    "player.recipe_book": {
+      "player": "PlayerRef",
+      "recipe": "string",
+      "book_type": "varint"
+    },
+    "player.trade": {
+      "player": "PlayerRef",
+      "recipe": "varint"
+    },
+    "player.merchant_offer": {
+      "player": "PlayerRef",
+      "offer": "nbt"
+    },
+    "player.anvil_rename": {
+      "player": "PlayerRef",
+      "name": "string"
+    },
+    "player.enchant": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "enchantment": "string",
+      "level": "varint"
+    },
+    "player.anvil_repair": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.grindstone": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.stonecutter": {
+      "player": "PlayerRef",
+      "recipe": "varint"
+    },
+    "player.cartography": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.loom": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.smithing": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "block.break": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "cancel": "bool"
+    },
+    "block.place": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "cancel": "bool"
+    },
+    "block.break.start": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "block.break.progress": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "progress": "f32"
+    },
+    "block.break.cancel": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "block.break.finish": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "drops": "array<ItemStack>"
+    },
+    "block.place.multi": {
+      "player": "PlayerRef",
+      "positions": "array<BlockPos>",
+      "block": "BlockState"
+    },
+    "block.interact": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "block.redstone": {
+      "pos": "BlockPos",
+      "power": "varint"
+    },
+    "block.burn": {
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "block.spread": {
+      "from": "BlockPos",
+      "to": "BlockPos",
+      "block": "BlockState"
+    },
+    "block.decay": {
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "block.grow": {
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "stage": "varint"
+    },
+    "block.ignite": {
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "block.extinguish": {
+      "pos": "BlockPos"
+    },
+    "block.explode": {
+      "pos": "BlockPos",
+      "radius": "f32",
+      "blocks": "array<BlockPos>"
+    },
+    "block.piston_extend": {
+      "pos": "BlockPos",
+      "direction": "varint",
+      "blocks": "array<BlockPos>"
+    },
+    "block.piston_retract": {
+      "pos": "BlockPos",
+      "direction": "varint"
+    },
+    "block.dispense": {
+      "pos": "BlockPos",
+      "item": "ItemStack"
+    },
+    "block.drop": {
+      "pos": "BlockPos",
+      "item": "ItemStack"
+    },
+    "block.craft": {
+      "pos": "BlockPos",
+      "item": "ItemStack"
+    },
+    "block.smelt": {
+      "pos": "BlockPos",
+      "item": "ItemStack"
+    },
+    "block.furnace_burn": {
+      "pos": "BlockPos",
+      "fuel": "ItemStack"
+    },
+    "block.bed_explode": {
+      "pos": "BlockPos"
+    },
+    "block.respawn_anchor": {
+      "pos": "BlockPos",
+      "charges": "varint"
+    },
+    "block.portal": {
+      "pos": "BlockPos",
+      "to": "string"
+    },
+    "block.end_portal": {
+      "pos": "BlockPos"
+    },
+    "block.nether_portal": {
+      "pos": "BlockPos"
+    },
+    "block.water_flow": {
+      "pos": "BlockPos",
+      "level": "varint"
+    },
+    "block.lava_flow": {
+      "pos": "BlockPos",
+      "level": "varint"
+    },
+    "block.liquid_mix": {
+      "pos": "BlockPos"
+    },
+    "block.ice_melt": {
+      "pos": "BlockPos"
+    },
+    "block.snow_melt": {
+      "pos": "BlockPos"
+    },
+    "block.farmland_trample": {
+      "pos": "BlockPos"
+    },
+    "block.crop_grow": {
+      "pos": "BlockPos",
+      "stage": "varint"
+    },
+    "block.crop_harvest": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "drops": "array<ItemStack>"
+    },
+    "block.tree_grow": {
+      "pos": "BlockPos",
+      "type": "string"
+    },
+    "block.leaf_decay": {
+      "pos": "BlockPos"
+    },
+    "block.spawner_spawn": {
+      "pos": "BlockPos",
+      "entity": "EntityRef"
+    },
+    "block.conduit": {
+      "pos": "BlockPos",
+      "active": "bool"
+    },
+    "block.beacon_activate": {
+      "pos": "BlockPos"
+    },
+    "block.beacon_effect": {
+      "pos": "BlockPos",
+      "effect": "string"
+    },
+    "block.conduit_effect": {
+      "pos": "BlockPos",
+      "effect": "string"
+    },
+    "block.composter": {
+      "pos": "BlockPos",
+      "level": "varint"
+    },
+    "block.cauldron_fill": {
+      "pos": "BlockPos",
+      "liquid": "string"
+    },
+    "block.cauldron_empty": {
+      "pos": "BlockPos"
+    },
+    "block.brewing_stand": {
+      "pos": "BlockPos"
+    },
+    "block.note": {
+      "pos": "BlockPos"
+    },
+    "block.drum": {
+      "pos": "BlockPos",
+      "note": "varint"
+    },
+    "entity.spawn": {
+      "entity": "EntityRef",
+      "pos": "Vec3",
+      "type": "string"
+    },
+    "entity.despawn": {
+      "entity": "EntityRef",
+      "reason": "string"
+    },
+    "entity.damage": {
+      "entity": "EntityRef",
+      "amount": "f32",
+      "source": "DamageSource",
+      "cancel": "bool"
+    },
+    "entity.death": {
+      "entity": "EntityRef",
+      "source": "DamageSource",
+      "drops": "array<ItemStack>"
+    },
+    "entity.heal": {
+      "entity": "EntityRef",
+      "amount": "f32"
+    },
+    "entity.move": {
+      "entity": "EntityRef",
+      "from": "Vec3",
+      "to": "Vec3"
+    },
+    "entity.teleport": {
+      "entity": "EntityRef",
+      "to": "Vec3"
+    },
+    "entity.look": {
+      "entity": "EntityRef",
+      "yaw": "f32",
+      "pitch": "f32"
+    },
+    "entity.velocity": {
+      "entity": "EntityRef",
+      "velocity": "Vec3"
+    },
+    "entity.knockback": {
+      "entity": "EntityRef",
+      "velocity": "Vec3"
+    },
+    "entity.push": {
+      "entity": "EntityRef",
+      "from": "EntityRef",
+      "velocity": "Vec3"
+    },
+    "entity.collide": {
+      "entity": "EntityRef",
+      "with": "EntityRef"
+    },
+    "entity.mount": {
+      "entity": "EntityRef",
+      "vehicle": "EntityRef"
+    },
+    "entity.dismount": {
+      "entity": "EntityRef",
+      "vehicle": "EntityRef"
+    },
+    "entity.ride": {
+      "entity": "EntityRef",
+      "vehicle": "EntityRef"
+    },
+    "entity.leash": {
+      "entity": "EntityRef",
+      "holder": "EntityRef"
+    },
+    "entity.unleash": {
+      "entity": "EntityRef"
+    },
+    "entity.name": {
+      "entity": "EntityRef",
+      "name": "string"
+    },
+    "entity.custom_name": {
+      "entity": "EntityRef",
+      "name": "string"
+    },
+    "entity.glowing": {
+      "entity": "EntityRef",
+      "glowing": "bool"
+    },
+    "entity.invulnerable": {
+      "entity": "EntityRef",
+      "invulnerable": "bool"
+    },
+    "entity.no_gravity": {
+      "entity": "EntityRef",
+      "no_gravity": "bool"
+    },
+    "entity.silent": {
+      "entity": "EntityRef",
+      "silent": "bool"
+    },
+    "entity.fire": {
+      "entity": "EntityRef",
+      "ticks": "varint"
+    },
+    "entity.extinguish": {
+      "entity": "EntityRef"
+    },
+    "entity.freeze": {
+      "entity": "EntityRef",
+      "ticks": "varint"
+    },
+    "entity.unfreeze": {
+      "entity": "EntityRef"
+    },
+    "entity.potion": {
+      "entity": "EntityRef",
+      "effect": "string",
+      "duration": "varint",
+      "amplifier": "varint"
+    },
+    "entity.effect_remove": {
+      "entity": "EntityRef",
+      "effect": "string"
+    },
+    "entity.ai": {
+      "entity": "EntityRef",
+      "ai": "bool"
+    },
+    "entity.target": {
+      "entity": "EntityRef",
+      "target": "EntityRef"
+    },
+    "entity.pathfind": {
+      "entity": "EntityRef",
+      "to": "Vec3"
+    },
+    "entity.tempt": {
+      "entity": "EntityRef",
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "entity.breed": {
+      "entity": "EntityRef",
+      "partner": "EntityRef"
+    },
+    "entity.milk": {
+      "player": "PlayerRef",
+      "entity": "EntityRef"
+    },
+    "entity.shear": {
+      "player": "PlayerRef",
+      "entity": "EntityRef",
+      "drops": "array<ItemStack>"
+    },
+    "entity.tame": {
+      "player": "PlayerRef",
+      "entity": "EntityRef"
+    },
+    "entity.feed": {
+      "player": "PlayerRef",
+      "entity": "EntityRef",
+      "item": "ItemStack"
+    },
+    "entity.catch_fish": {
+      "player": "PlayerRef",
+      "entity": "EntityRef",
+      "item": "ItemStack"
+    },
+    "entity.pickup": {
+      "entity": "EntityRef",
+      "item": "ItemStack"
+    },
+    "entity.arrow_hit": {
+      "entity": "EntityRef",
+      "target": "EntityRef",
+      "damage": "f32"
+    },
+    "entity.trident": {
+      "entity": "EntityRef",
+      "target": "EntityRef"
+    },
+    "entity.fireball": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.wither_skull": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.dragon_fireball": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.egg": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.snowball": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.ender_pearl": {
+      "player": "PlayerRef",
+      "to": "Vec3"
+    },
+    "entity.eye_of_ender": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.boat": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.minecart": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.chest_minecart": {
+      "entity": "EntityRef"
+    },
+    "entity.furnace_minecart": {
+      "entity": "EntityRef"
+    },
+    "entity.hopper_minecart": {
+      "entity": "EntityRef"
+    },
+    "entity.tnt_minecart": {
+      "entity": "EntityRef"
+    },
+    "entity.spawner_minecart": {
+      "entity": "EntityRef"
+    },
+    "entity.command_minecart": {
+      "entity": "EntityRef"
+    },
+    "world.load": {
+      "world": "string"
+    },
+    "world.unload": {
+      "world": "string"
+    },
+    "world.save": {
+      "world": "string"
+    },
+    "world.tick": {
+      "world": "string",
+      "delta_ms": "u32"
+    },
+    "world.time_set": {
+      "world": "string",
+      "time": "i64"
+    },
+    "world.weather": {
+      "world": "string",
+      "weather": "string",
+      "duration": "varint"
+    },
+    "world.thunder": {
+      "world": "string",
+      "thunder": "bool"
+    },
+    "world.difficulty": {
+      "world": "string",
+      "difficulty": "varint"
+    },
+    "world.game_rule": {
+      "world": "string",
+      "rule": "string",
+      "value": "string"
+    },
+    "world.spawn_set": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.border_size": {
+      "world": "string",
+      "size": "f64"
+    },
+    "world.border_center": {
+      "world": "string",
+      "x": "f64",
+      "z": "f64"
+    },
+    "world.chunk_load": {
+      "world": "string",
+      "chunk_x": "i32",
+      "chunk_z": "i32"
+    },
+    "world.chunk_unload": {
+      "world": "string",
+      "chunk_x": "i32",
+      "chunk_z": "i32"
+    },
+    "world.chunk_generate": {
+      "world": "string",
+      "chunk_x": "i32",
+      "chunk_z": "i32"
+    },
+    "world.chunk_populate": {
+      "world": "string",
+      "chunk_x": "i32",
+      "chunk_z": "i32"
+    },
+    "world.structure_generate": {
+      "world": "string",
+      "structure": "string",
+      "pos": "BlockPos"
+    },
+    "world.explosion": {
+      "world": "string",
+      "pos": "Vec3",
+      "radius": "f32"
+    },
+    "world.lightning": {
+      "world": "string",
+      "pos": "Vec3"
+    },
+    "world.despawn": {
+      "world": "string",
+      "entity": "EntityRef"
+    },
+    "world.spawn": {
+      "world": "string",
+      "entity": "EntityRef",
+      "pos": "Vec3"
+    },
+    "server.start": {
+      "motd": "string",
+      "max_players": "varint"
+    },
+    "server.stop": {
+      "reason": "string"
+    },
+    "server.tick": {
+      "delta_ms": "u32",
+      "tps": "f32"
+    },
+    "server.tick.start": {
+      "tick": "u64"
+    },
+    "server.tick.end": {
+      "tick": "u64",
+      "duration_ns": "u64"
+    },
+    "server.plugin.load": {
+      "plugin": "string",
+      "version": "string"
+    },
+    "server.plugin.enable": {
+      "plugin": "string"
+    },
+    "server.plugin.disable": {
+      "plugin": "string"
+    },
+    "server.command": {
+      "sender": "CommandSender",
+      "command": "string",
+      "args": "array<string>",
+      "cancel": "bool"
+    },
+    "server.console": {
+      "line": "string"
+    },
+    "server.tab_complete": {
+      "sender": "CommandSender",
+      "text": "string",
+      "cancel": "bool"
+    },
+    "server.script.load": {
+      "script": "string"
+    },
+    "server.script.reload": {
+      "script": "string"
+    },
+    "server.script.unload": {
+      "script": "string"
+    },
+    "server.script.error": {
+      "script": "string",
+      "error": "string"
+    },
+    "server.broadcast": {
+      "message": "string"
+    },
+    "server.ops": {
+      "player": "PlayerRef"
+    },
+    "server.whitelist": {
+      "enabled": "bool"
+    },
+    "server.online_mode": {
+      "enabled": "bool"
+    },
+    "server.pvp": {
+      "enabled": "bool"
+    },
+    "server.motd": {
+      "motd": "string"
+    },
+    "server.max_players": {
+      "max": "varint"
+    },
+    "server.view_distance": {
+      "distance": "varint"
+    },
+    "server.simulation_distance": {
+      "distance": "varint"
+    },
+    "server.entity_broadcast_range": {
+      "range": "f64"
+    },
+    "server.merge_radius": {
+      "radius": "f64"
+    },
+    "server.tick_timeout": {
+      "timeout": "varint"
+    },
+    "server.network_compression": {
+      "threshold": "varint"
+    },
+    "network.connect": {
+      "player": "PlayerRef",
+      "ip": "string",
+      "port": "varint"
+    },
+    "network.disconnect": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "network.login": {
+      "player": "PlayerRef"
+    },
+    "network.logout": {
+      "player": "PlayerRef"
+    },
+    "network.ping": {
+      "player": "PlayerRef",
+      "id": "i64"
+    },
+    "network.packet": {
+      "player": "PlayerRef",
+      "packet_id": "varint",
+      "size": "varint"
+    },
+    "network.packet.in": {
+      "player": "PlayerRef",
+      "packet_id": "varint"
+    },
+    "network.packet.out": {
+      "player": "PlayerRef",
+      "packet_id": "varint"
+    },
+    "network.chunk_batch": {
+      "player": "PlayerRef",
+      "chunks": "varint"
+    },
+    "network.keep_alive": {
+      "player": "PlayerRef",
+      "id": "i64"
+    },
+    "network.timeout": {
+      "player": "PlayerRef"
+    },
+    "network.kick": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "network.encryption": {
+      "player": "PlayerRef",
+      "enabled": "bool"
+    },
+    "network.compression": {
+      "player": "PlayerRef",
+      "threshold": "varint"
+    },
+    "network.proxy": {
+      "player": "PlayerRef",
+      "proxy": "string"
+    },
+    "chat.global": {
+      "sender": "PlayerRef",
+      "message": "string",
+      "cancel": "bool"
+    },
+    "chat.local": {
+      "sender": "PlayerRef",
+      "message": "string",
+      "radius": "f64",
+      "cancel": "bool"
+    },
+    "chat.whisper": {
+      "sender": "PlayerRef",
+      "target": "PlayerRef",
+      "message": "string",
+      "cancel": "bool"
+    },
+    "chat.team": {
+      "sender": "PlayerRef",
+      "team": "string",
+      "message": "string",
+      "cancel": "bool"
+    },
+    "chat.shout": {
+      "sender": "PlayerRef",
+      "message": "string",
+      "cancel": "bool"
+    },
+    "chat.filter": {
+      "sender": "PlayerRef",
+      "message": "string",
+      "filtered": "string",
+      "cancel": "bool"
+    },
+    "chat.format": {
+      "sender": "PlayerRef",
+      "message": "string",
+      "format": "string"
+    },
+    "chat.death": {
+      "player": "PlayerRef",
+      "message": "string"
+    },
+    "chat.join": {
+      "player": "PlayerRef",
+      "message": "string"
+    },
+    "chat.leave": {
+      "player": "PlayerRef",
+      "message": "string"
+    },
+    "player.right_click": {
+      "player": "PlayerRef",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "player.left_click": {
+      "player": "PlayerRef",
+      "hand": "varint",
+      "cancel": "bool"
+    },
+    "player.middle_click": {
+      "player": "PlayerRef",
+      "target": "EntityRef"
+    },
+    "player.drop_ground": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "pos": "Vec3"
+    },
+    "player.drop_inventory": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "item": "ItemStack"
+    },
+    "player.swap_hands": {
+      "player": "PlayerRef",
+      "cancel": "bool"
+    },
+    "player.swap_items": {
+      "player": "PlayerRef",
+      "slot_a": "i16",
+      "slot_b": "i16"
+    },
+    "player.pick_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "player.place_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "cancel": "bool"
+    },
+    "player.break_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "cancel": "bool"
+    },
+    "player.use_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "cancel": "bool"
+    },
+    "player.attack_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "cancel": "bool"
+    },
+    "player.click_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "button": "varint",
+      "cancel": "bool"
+    },
+    "player.look_at": {
+      "player": "PlayerRef",
+      "target": "Vec3"
+    },
+    "player.look_at_entity": {
+      "player": "PlayerRef",
+      "target": "EntityRef"
+    },
+    "player.rotate": {
+      "player": "PlayerRef",
+      "yaw": "f32",
+      "pitch": "f32"
+    },
+    "player.aim": {
+      "player": "PlayerRef",
+      "yaw": "f32",
+      "pitch": "f32"
+    },
+    "player.crouch": {
+      "player": "PlayerRef",
+      "crouching": "bool"
+    },
+    "player.stand": {
+      "player": "PlayerRef"
+    },
+    "player.glide": {
+      "player": "PlayerRef",
+      "gliding": "bool"
+    },
+    "player.fly": {
+      "player": "PlayerRef",
+      "flying": "bool"
+    },
+    "player.fly_speed": {
+      "player": "PlayerRef",
+      "speed": "f32"
+    },
+    "player.walk_speed": {
+      "player": "PlayerRef",
+      "speed": "f32"
+    },
+    "player.underwater": {
+      "player": "PlayerRef",
+      "seconds": "varint"
+    },
+    "player.water_enter": {
+      "player": "PlayerRef"
+    },
+    "player.water_exit": {
+      "player": "PlayerRef"
+    },
+    "player.lava_enter": {
+      "player": "PlayerRef"
+    },
+    "player.lava_exit": {
+      "player": "PlayerRef"
+    },
+    "player.portal_enter": {
+      "player": "PlayerRef",
+      "to": "string"
+    },
+    "player.portal_exit": {
+      "player": "PlayerRef"
+    },
+    "player.dimension_change": {
+      "player": "PlayerRef",
+      "from": "string",
+      "to": "string"
+    },
+    "player.nether_enter": {
+      "player": "PlayerRef"
+    },
+    "player.end_enter": {
+      "player": "PlayerRef"
+    },
+    "player.overworld_enter": {
+      "player": "PlayerRef"
+    },
+    "player.spawn_point_set": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.respawn_point": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.food_regen": {
+      "player": "PlayerRef",
+      "amount": "varint"
+    },
+    "player.saturation_change": {
+      "player": "PlayerRef",
+      "before": "f32",
+      "after": "f32"
+    },
+    "player.absorption": {
+      "player": "PlayerRef",
+      "amount": "f32"
+    },
+    "player.knockback": {
+      "player": "PlayerRef",
+      "velocity": "Vec3"
+    },
+    "player.push": {
+      "player": "PlayerRef",
+      "from": "EntityRef",
+      "velocity": "Vec3"
+    },
+    "player.collide": {
+      "player": "PlayerRef",
+      "with": "EntityRef"
+    },
+    "player.entity_target": {
+      "player": "PlayerRef",
+      "target": "EntityRef"
+    },
+    "player.combo": {
+      "player": "PlayerRef",
+      "count": "varint"
+    },
+    "player.critical_hit": {
+      "player": "PlayerRef",
+      "target": "EntityRef"
+    },
+    "player.sprint_hit": {
+      "player": "PlayerRef",
+      "target": "EntityRef"
+    },
+    "player.sweep": {
+      "player": "PlayerRef",
+      "target": "EntityRef"
+    },
+    "player.shield_block": {
+      "player": "PlayerRef",
+      "damage": "f32"
+    },
+    "player.shield_break": {
+      "player": "PlayerRef"
+    },
+    "player.armor_change": {
+      "player": "PlayerRef",
+      "slot": "varint",
+      "item": "ItemStack"
+    },
+    "player.armor_equip": {
+      "player": "PlayerRef",
+      "slot": "varint",
+      "item": "ItemStack"
+    },
+    "player.offhand_change": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.mainhand_change": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.hotbar_scroll": {
+      "player": "PlayerRef",
+      "slot": "varint"
+    },
+    "player.window_resize": {
+      "player": "PlayerRef",
+      "window_id": "varint"
+    },
+    "player.window_title": {
+      "player": "PlayerRef",
+      "window_id": "varint",
+      "title": "string"
+    },
+    "player.slot_click": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "button": "u8",
+      "mode": "varint",
+      "cancel": "bool"
+    },
+    "player.drag": {
+      "player": "PlayerRef",
+      "slots": "array<i16>",
+      "cancel": "bool"
+    },
+    "player.creative_drop": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "item": "ItemStack"
+    },
+    "player.creative_set": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "item": "ItemStack"
+    },
+    "player.recipe_book_open": {
+      "player": "PlayerRef",
+      "book_type": "varint"
+    },
+    "player.recipe_book_close": {
+      "player": "PlayerRef"
+    },
+    "player.recipe_book_filter": {
+      "player": "PlayerRef",
+      "book_type": "varint",
+      "filtering": "bool"
+    },
+    "player.craft": {
+      "player": "PlayerRef",
+      "recipe": "varint",
+      "item": "ItemStack",
+      "cancel": "bool"
+    },
+    "player.craft_all": {
+      "player": "PlayerRef",
+      "recipe": "varint"
+    },
+    "player.smelt": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "result": "ItemStack"
+    },
+    "player.brewing_stand": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.furnace": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "fuel": "ItemStack"
+    },
+    "player.enchant_item": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "enchantment": "string",
+      "level": "varint",
+      "cancel": "bool"
+    },
+    "player.combine": {
+      "player": "PlayerRef",
+      "item_a": "ItemStack",
+      "item_b": "ItemStack",
+      "result": "ItemStack"
+    },
+    "player.rename_item": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "name": "string"
+    },
+    "player.repair_item": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "material": "ItemStack"
+    },
+    "player.map_create": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.map_zoom": {
+      "player": "PlayerRef",
+      "map_id": "varint"
+    },
+    "player.book_write": {
+      "player": "PlayerRef",
+      "title": "string",
+      "pages": "array<string>"
+    },
+    "player.book_edit": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "page": "varint",
+      "text": "string"
+    },
+    "player.book_sign": {
+      "player": "PlayerRef",
+      "title": "string",
+      "author": "string"
+    },
+    "player.name_tag": {
+      "player": "PlayerRef",
+      "entity": "EntityRef",
+      "name": "string"
+    },
+    "player.lead": {
+      "player": "PlayerRef",
+      "entity": "EntityRef"
+    },
+    "player.unlead": {
+      "player": "PlayerRef",
+      "entity": "EntityRef"
+    },
+    "player.bucket_fill": {
+      "player": "PlayerRef",
+      "liquid": "string",
+      "pos": "BlockPos"
+    },
+    "player.bucket_empty": {
+      "player": "PlayerRef",
+      "liquid": "string",
+      "pos": "BlockPos"
+    },
+    "player.flint_and_steel": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.bone_meal": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "cancel": "bool"
+    },
+    "player.hoe": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.shovel": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.axe": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.pickaxe": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.shears": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "player.fishing_cast": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "player.fishing_reel": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.eat": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.drink": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.throw": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "velocity": "Vec3"
+    },
+    "player.shoot": {
+      "player": "PlayerRef",
+      "item": "ItemStack",
+      "velocity": "Vec3"
+    },
+    "player.charge_bow": {
+      "player": "PlayerRef",
+      "charge": "f32"
+    },
+    "player.release_bow": {
+      "player": "PlayerRef",
+      "charge": "f32"
+    },
+    "player.crossbow_load": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.crossbow_fire": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "player.trident_throw": {
+      "player": "PlayerRef",
+      "loyalty": "varint"
+    },
+    "player.ender_pearl_throw": {
+      "player": "PlayerRef"
+    },
+    "player.egg_throw": {
+      "player": "PlayerRef"
+    },
+    "player.snowball_throw": {
+      "player": "PlayerRef"
+    },
+    "player.llama_spit": {
+      "player": "PlayerRef"
+    },
+    "player.potion_throw": {
+      "player": "PlayerRef",
+      "potion": "string"
+    },
+    "player.experience_bottle": {
+      "player": "PlayerRef"
+    },
+    "player.firework": {
+      "player": "PlayerRef",
+      "flight": "varint"
+    },
+    "player.elytra": {
+      "player": "PlayerRef",
+      "gliding": "bool"
+    },
+    "player.riptide": {
+      "player": "PlayerRef",
+      "trident": "bool"
+    },
+    "player.dolphin": {
+      "player": "PlayerRef"
+    },
+    "player.soul_speed": {
+      "player": "PlayerRef",
+      "speed": "f32"
+    },
+    "player.frost_walker": {
+      "player": "PlayerRef"
+    },
+    "player.depth_strider": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.aqua_affinity": {
+      "player": "PlayerRef"
+    },
+    "player.respiration": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.feather_falling": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.protection": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.fire_protection": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.blast_protection": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.projectile_protection": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.thorns": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.unbreaking": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.mending": {
+      "player": "PlayerRef"
+    },
+    "player.curse_of_binding": {
+      "player": "PlayerRef"
+    },
+    "player.curse_of_vanishing": {
+      "player": "PlayerRef"
+    },
+    "player.channeling": {
+      "player": "PlayerRef"
+    },
+    "player.impaling": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.looting": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.fortune": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.silk_touch": {
+      "player": "PlayerRef"
+    },
+    "player.efficiency": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.silk_touch_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "player.smite": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.bane_of_arthropods": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.knockback_enchant": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.fire_aspect": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.sweeping": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.piercing": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.quick_charge": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.multishot": {
+      "player": "PlayerRef"
+    },
+    "player.riptide_trident": {
+      "player": "PlayerRef"
+    },
+    "player.loyalty": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.density": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.breach": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.wind_burst": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "player.binding": {
+      "player": "PlayerRef"
+    },
+    "player.vanishing": {
+      "player": "PlayerRef"
+    },
+    "entity.spawn_mob": {
+      "entity": "EntityRef",
+      "type": "string",
+      "pos": "Vec3",
+      "reason": "string"
+    },
+    "entity.spawn_baby": {
+      "entity": "EntityRef",
+      "parent": "EntityRef"
+    },
+    "entity.spawn_egg": {
+      "player": "PlayerRef",
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.spawn_armor_stand": {
+      "entity": "EntityRef",
+      "pos": "Vec3"
+    },
+    "entity.spawn_item": {
+      "entity": "EntityRef",
+      "item": "ItemStack",
+      "pos": "Vec3"
+    },
+    "entity.spawn_xp": {
+      "entity": "EntityRef",
+      "amount": "varint",
+      "pos": "Vec3"
+    },
+    "entity.spawn_falling_block": {
+      "entity": "EntityRef",
+      "block": "BlockState",
+      "pos": "Vec3"
+    },
+    "entity.spawn_primed_tnt": {
+      "entity": "EntityRef",
+      "pos": "Vec3",
+      "fuse": "varint"
+    },
+    "entity.spawn_creeper": {
+      "entity": "EntityRef",
+      "charged": "bool"
+    },
+    "entity.spawn_ender_dragon": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_wither": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_iron_golem": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_snow_golem": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_villager": {
+      "entity": "EntityRef",
+      "profession": "string"
+    },
+    "entity.spawn_wandering_trader": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_pillager": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_vindicator": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_evoker": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_ravager": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_phantom": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_shulker": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_guardian": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_elder_guardian": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_ender_mite": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_silverfish": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_vex": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_allay": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_warden": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_frog": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_tadpole": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_axolotl": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_goat": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_camel": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_sniffer": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_breeze": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_creaking": {
+      "entity": "EntityRef"
+    },
+    "entity.spawn_armadillo": {
+      "entity": "EntityRef"
+    },
+    "entity.mob_convert": {
+      "entity": "EntityRef",
+      "to": "string"
+    },
+    "entity.zombie_drown": {
+      "entity": "EntityRef"
+    },
+    "entity.zombie_villager": {
+      "entity": "EntityRef"
+    },
+    "entity.zombie_villager_cure": {
+      "player": "PlayerRef",
+      "entity": "EntityRef"
+    },
+    "entity.pig_zombify": {
+      "entity": "EntityRef"
+    },
+    "entity.mooshroom": {
+      "entity": "EntityRef"
+    },
+    "entity.slime_split": {
+      "entity": "EntityRef",
+      "count": "varint"
+    },
+    "entity.magma_cube": {
+      "entity": "EntityRef"
+    },
+    "entity.ghast": {
+      "entity": "EntityRef"
+    },
+    "entity.blaze": {
+      "entity": "EntityRef"
+    },
+    "entity.wither_skeleton": {
+      "entity": "EntityRef"
+    },
+    "entity.wither": {
+      "entity": "EntityRef",
+      "health": "f32"
+    },
+    "entity.dragon": {
+      "entity": "EntityRef",
+      "health": "f32",
+      "phase": "varint"
+    },
+    "entity.dragon_egg": {
+      "entity": "EntityRef"
+    },
+    "entity.end_crystal": {
+      "entity": "EntityRef"
+    },
+    "entity.bee": {
+      "entity": "EntityRef",
+      "pollinating": "bool"
+    },
+    "entity.bee_sting": {
+      "entity": "EntityRef",
+      "target": "EntityRef"
+    },
+    "entity.bee_nest": {
+      "entity": "EntityRef",
+      "pos": "BlockPos"
+    },
+    "entity.bee_hive": {
+      "entity": "EntityRef",
+      "pos": "BlockPos"
+    },
+    "entity.panda": {
+      "entity": "EntityRef",
+      "gene": "string"
+    },
+    "entity.fox": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.wolf": {
+      "entity": "EntityRef",
+      "tamed": "bool"
+    },
+    "entity.cat": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.ocelot": {
+      "entity": "EntityRef"
+    },
+    "entity.parrot": {
+      "entity": "EntityRef",
+      "color": "string"
+    },
+    "entity.dolphin": {
+      "entity": "EntityRef"
+    },
+    "entity.turtle": {
+      "entity": "EntityRef",
+      "egg": "bool"
+    },
+    "entity.turtle_egg": {
+      "entity": "EntityRef",
+      "pos": "BlockPos"
+    },
+    "entity.polar_bear": {
+      "entity": "EntityRef"
+    },
+    "entity.llama": {
+      "entity": "EntityRef",
+      "carpet": "string"
+    },
+    "entity.trader_llama": {
+      "entity": "EntityRef"
+    },
+    "entity.horse": {
+      "entity": "EntityRef",
+      "color": "string",
+      "style": "string"
+    },
+    "entity.donkey": {
+      "entity": "EntityRef"
+    },
+    "entity.mule": {
+      "entity": "EntityRef"
+    },
+    "entity.skeleton_horse": {
+      "entity": "EntityRef"
+    },
+    "entity.zombie_horse": {
+      "entity": "EntityRef"
+    },
+    "entity.pig": {
+      "entity": "EntityRef",
+      "saddle": "bool"
+    },
+    "entity.strider": {
+      "entity": "EntityRef"
+    },
+    "entity.mooshroom_brown": {
+      "entity": "EntityRef"
+    },
+    "entity.chicken": {
+      "entity": "EntityRef",
+      "egg": "bool"
+    },
+    "entity.cow": {
+      "entity": "EntityRef"
+    },
+    "entity.sheep": {
+      "entity": "EntityRef",
+      "color": "string",
+      "sheared": "bool"
+    },
+    "entity.rabbit": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.hoglin": {
+      "entity": "EntityRef"
+    },
+    "entity.zoglin": {
+      "entity": "EntityRef"
+    },
+    "entity.piglin": {
+      "entity": "EntityRef"
+    },
+    "entity.piglin_brute": {
+      "entity": "EntityRef"
+    },
+    "entity.allay": {
+      "entity": "EntityRef",
+      "item": "ItemStack"
+    },
+    "entity.vex": {
+      "entity": "EntityRef"
+    },
+    "entity.golem": {
+      "entity": "EntityRef"
+    },
+    "entity.shulker_bullet": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.small_fireball": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.llama_spit": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.arrow": {
+      "entity": "EntityRef",
+      "target": "Vec3"
+    },
+    "entity.spectral_arrow": {
+      "entity": "EntityRef",
+      "target": "EntityRef"
+    },
+    "entity.fishing_bobber": {
+      "entity": "EntityRef",
+      "pos": "Vec3"
+    },
+    "entity.item_frame": {
+      "entity": "EntityRef",
+      "item": "ItemStack",
+      "pos": "BlockPos"
+    },
+    "entity.glow_item_frame": {
+      "entity": "EntityRef",
+      "item": "ItemStack"
+    },
+    "entity.painting": {
+      "entity": "EntityRef",
+      "motive": "string",
+      "pos": "BlockPos"
+    },
+    "entity.armor_stand": {
+      "entity": "EntityRef",
+      "pose": "string"
+    },
+    "entity.evoker_fangs": {
+      "entity": "EntityRef",
+      "pos": "BlockPos"
+    },
+    "entity.area_effect_cloud": {
+      "entity": "EntityRef",
+      "effect": "string",
+      "radius": "f32"
+    },
+    "entity.tnt": {
+      "entity": "EntityRef",
+      "fuse": "varint"
+    },
+    "entity.falling_block": {
+      "entity": "EntityRef",
+      "block": "BlockState"
+    },
+    "entity.chest_boat": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.activator_rail": {
+      "entity": "EntityRef"
+    },
+    "entity.detector_rail": {
+      "entity": "EntityRef"
+    },
+    "entity.powered_rail": {
+      "entity": "EntityRef"
+    },
+    "entity.mob_spawner": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.trial_spawner": {
+      "entity": "EntityRef",
+      "type": "string"
+    },
+    "entity.vault": {
+      "entity": "EntityRef"
+    },
+    "entity.leash_knot": {
+      "entity": "EntityRef",
+      "pos": "BlockPos"
+    },
+    "entity.command_block_minecart": {
+      "entity": "EntityRef"
+    },
+    "block.note_block": {
+      "pos": "BlockPos",
+      "instrument": "string",
+      "note": "varint",
+      "powered": "bool"
+    },
+    "block.piston": {
+      "pos": "BlockPos",
+      "extended": "bool",
+      "sticky": "bool"
+    },
+    "block.dispenser": {
+      "pos": "BlockPos",
+      "facing": "varint"
+    },
+    "block.dropper": {
+      "pos": "BlockPos",
+      "facing": "varint"
+    },
+    "block.observers": {
+      "pos": "BlockPos",
+      "powered": "bool"
+    },
+    "block.hopper": {
+      "pos": "BlockPos",
+      "facing": "varint"
+    },
+    "block.comparator": {
+      "pos": "BlockPos",
+      "mode": "varint",
+      "powered": "bool"
+    },
+    "block.repeater": {
+      "pos": "BlockPos",
+      "delay": "varint",
+      "powered": "bool"
+    },
+    "block.redstone_lamp": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.redstone_torch": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.lever": {
+      "pos": "BlockPos",
+      "powered": "bool"
+    },
+    "block.button": {
+      "pos": "BlockPos",
+      "pressed": "bool"
+    },
+    "block.pressure_plate": {
+      "pos": "BlockPos",
+      "pressed": "bool"
+    },
+    "block.tripwire": {
+      "pos": "BlockPos",
+      "triggered": "bool"
+    },
+    "block.tripwire_hook": {
+      "pos": "BlockPos",
+      "powered": "bool"
+    },
+    "block.daylight_detector": {
+      "pos": "BlockPos",
+      "power": "varint"
+    },
+    "block.sculk_sensor": {
+      "pos": "BlockPos",
+      "active": "bool"
+    },
+    "block.calibrated_sculk_sensor": {
+      "pos": "BlockPos",
+      "frequency": "varint"
+    },
+    "block.target": {
+      "pos": "BlockPos",
+      "power": "varint"
+    },
+    "block.redstone_wire": {
+      "pos": "BlockPos",
+      "power": "varint"
+    },
+    "block.door": {
+      "pos": "BlockPos",
+      "open": "bool",
+      "powered": "bool"
+    },
+    "block.trapdoor": {
+      "pos": "BlockPos",
+      "open": "bool"
+    },
+    "block.fence_gate": {
+      "pos": "BlockPos",
+      "open": "bool"
+    },
+    "block.fence": {
+      "pos": "BlockPos"
+    },
+    "block.glass": {
+      "pos": "BlockPos"
+    },
+    "block.glowstone": {
+      "pos": "BlockPos"
+    },
+    "block.sea_lantern": {
+      "pos": "BlockPos"
+    },
+    "block.shroomlight": {
+      "pos": "BlockPos"
+    },
+    "block.froglight": {
+      "pos": "BlockPos",
+      "type": "string"
+    },
+    "block.crying_obsidian": {
+      "pos": "BlockPos"
+    },
+    "block.bed": {
+      "pos": "BlockPos",
+      "color": "string"
+    },
+    "block.bed_occupied": {
+      "pos": "BlockPos",
+      "player": "PlayerRef"
+    },
+    "block.bed_vacated": {
+      "pos": "BlockPos"
+    },
+    "block.bell": {
+      "pos": "BlockPos",
+      "ringing": "bool"
+    },
+    "block.lectern": {
+      "pos": "BlockPos",
+      "book": "ItemStack",
+      "page": "varint"
+    },
+    "block.jukebox": {
+      "pos": "BlockPos",
+      "record": "ItemStack"
+    },
+    "block.enchanting_table": {
+      "pos": "BlockPos"
+    },
+    "block.anvil": {
+      "pos": "BlockPos",
+      "damage": "varint"
+    },
+    "block.cauldron": {
+      "pos": "BlockPos",
+      "level": "varint"
+    },
+    "block.furnace": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.smoker": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.blast_furnace": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.campfire": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.soul_campfire": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.beacon": {
+      "pos": "BlockPos",
+      "tier": "varint"
+    },
+    "block.end_portal_frame": {
+      "pos": "BlockPos",
+      "eye": "bool"
+    },
+    "block.wood": {
+      "pos": "BlockPos",
+      "axis": "string"
+    },
+    "block.leaves": {
+      "pos": "BlockPos",
+      "persistent": "bool"
+    },
+    "block.sapling": {
+      "pos": "BlockPos",
+      "stage": "varint"
+    },
+    "block.cactus": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.sugar_cane": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.bamboo": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.kelp": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.seagrass": {
+      "pos": "BlockPos"
+    },
+    "block.coral": {
+      "pos": "BlockPos",
+      "type": "string"
+    },
+    "block.coral_fan": {
+      "pos": "BlockPos",
+      "type": "string"
+    },
+    "block.sponge": {
+      "pos": "BlockPos",
+      "wet": "bool"
+    },
+    "block.ice": {
+      "pos": "BlockPos"
+    },
+    "block.blue_ice": {
+      "pos": "BlockPos"
+    },
+    "block.snow": {
+      "pos": "BlockPos",
+      "layers": "varint"
+    },
+    "block.powder_snow": {
+      "pos": "BlockPos"
+    },
+    "block.magma": {
+      "pos": "BlockPos"
+    },
+    "block.soul_sand": {
+      "pos": "BlockPos"
+    },
+    "block.soul_soil": {
+      "pos": "BlockPos"
+    },
+    "block.netherrack": {
+      "pos": "BlockPos"
+    },
+    "block.end_stone": {
+      "pos": "BlockPos"
+    },
+    "block.obsidian": {
+      "pos": "BlockPos"
+    },
+    "block.gravel": {
+      "pos": "BlockPos"
+    },
+    "block.sand": {
+      "pos": "BlockPos"
+    },
+    "block.dirt": {
+      "pos": "BlockPos"
+    },
+    "block.grass_block": {
+      "pos": "BlockPos",
+      "snowy": "bool"
+    },
+    "block.mycelium": {
+      "pos": "BlockPos"
+    },
+    "block.podzol": {
+      "pos": "BlockPos"
+    },
+    "block.farmland": {
+      "pos": "BlockPos",
+      "moisture": "varint"
+    },
+    "block.wheat": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.carrots": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.potatoes": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.beetroots": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.nether_wart": {
+      "pos": "BlockPos",
+      "age": "varint"
+    },
+    "block.pumpkin": {
+      "pos": "BlockPos"
+    },
+    "block.melon": {
+      "pos": "BlockPos"
+    },
+    "block.sculk": {
+      "pos": "BlockPos"
+    },
+    "block.sculk_vein": {
+      "pos": "BlockPos"
+    },
+    "block.sculk_catalyst": {
+      "pos": "BlockPos"
+    },
+    "block.sculk_shrieker": {
+      "pos": "BlockPos",
+      "shrieking": "bool"
+    },
+    "block.reinforced_deepslate": {
+      "pos": "BlockPos"
+    },
+    "block.budding_amethyst": {
+      "pos": "BlockPos"
+    },
+    "block.amethyst_cluster": {
+      "pos": "BlockPos",
+      "stage": "varint"
+    },
+    "block.pointed_dripstone": {
+      "pos": "BlockPos",
+      "thickness": "varint"
+    },
+    "block.dripstone": {
+      "pos": "BlockPos"
+    },
+    "block.moss": {
+      "pos": "BlockPos"
+    },
+    "block.azalea": {
+      "pos": "BlockPos"
+    },
+    "block.flowering_azalea": {
+      "pos": "BlockPos"
+    },
+    "block.mangrove_roots": {
+      "pos": "BlockPos"
+    },
+    "block.mud": {
+      "pos": "BlockPos"
+    },
+    "block.muddy_mangrove_roots": {
+      "pos": "BlockPos"
+    },
+    "block.cherry_leaves": {
+      "pos": "BlockPos"
+    },
+    "block.pale_oak": {
+      "pos": "BlockPos"
+    },
+    "block.creaking_heart": {
+      "pos": "BlockPos",
+      "active": "bool"
+    },
+    "block.tuff": {
+      "pos": "BlockPos"
+    },
+    "block.copper": {
+      "pos": "BlockPos",
+      "oxidation": "string"
+    },
+    "block.copper_bulb": {
+      "pos": "BlockPos",
+      "lit": "bool"
+    },
+    "block.copper_grate": {
+      "pos": "BlockPos"
+    },
+    "block.copper_door": {
+      "pos": "BlockPos",
+      "open": "bool"
+    },
+    "block.copper_trapdoor": {
+      "pos": "BlockPos",
+      "open": "bool"
+    },
+    "block.crafter": {
+      "pos": "BlockPos",
+      "crafting": "bool"
+    },
+    "block.trial_spawner": {
+      "pos": "BlockPos",
+      "state": "string"
+    },
+    "block.vault": {
+      "pos": "BlockPos",
+      "state": "string"
+    },
+    "block.heavy_core": {
+      "pos": "BlockPos"
+    },
+    "block.mace_smash": {
+      "pos": "BlockPos",
+      "damage": "f32"
+    },
+    "block.wind_charge": {
+      "pos": "BlockPos"
+    },
+    "block.bogged": {
+      "pos": "BlockPos"
+    },
+    "block.breeze_wind": {
+      "pos": "BlockPos"
+    },
+    "world.biome_change": {
+      "world": "string",
+      "pos": "BlockPos",
+      "from": "string",
+      "to": "string"
+    },
+    "world.temperature": {
+      "world": "string",
+      "pos": "BlockPos",
+      "temp": "f32"
+    },
+    "world.humidity": {
+      "world": "string",
+      "pos": "BlockPos",
+      "humidity": "f32"
+    },
+    "world.raid_start": {
+      "world": "string",
+      "pos": "BlockPos",
+      "wave": "varint"
+    },
+    "world.raid_wave": {
+      "world": "string",
+      "wave": "varint",
+      "bad_omen": "bool"
+    },
+    "world.raid_end": {
+      "world": "string",
+      "victory": "bool"
+    },
+    "world.patrol_spawn": {
+      "world": "string",
+      "pos": "Vec3"
+    },
+    "world.wandering_trader": {
+      "world": "string",
+      "entity": "EntityRef"
+    },
+    "world.trial_chamber": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.stronghold": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.mineshaft": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.village": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.temple": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.monument": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.mansion": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.fortress": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.end_city": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.bastion": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.shipwreck": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.ruins": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.desert_pyramid": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.jungle_temple": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.igloo": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.ocean_ruins": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.woodland_mansion": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.ancient_city": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.trial_chambers": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.pillager_outpost": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.nether_fortress": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.nether_bastion": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.time_day": {
+      "world": "string"
+    },
+    "world.time_night": {
+      "world": "string"
+    },
+    "world.time_noon": {
+      "world": "string"
+    },
+    "world.time_midnight": {
+      "world": "string"
+    },
+    "world.day": {
+      "world": "string",
+      "day": "i64"
+    },
+    "world.full_moon": {
+      "world": "string"
+    },
+    "world.new_moon": {
+      "world": "string"
+    },
+    "world.weather_clear": {
+      "world": "string"
+    },
+    "world.weather_rain": {
+      "world": "string"
+    },
+    "world.weather_thunder": {
+      "world": "string"
+    },
+    "world.rain_start": {
+      "world": "string"
+    },
+    "world.rain_stop": {
+      "world": "string"
+    },
+    "world.thunder_start": {
+      "world": "string"
+    },
+    "world.thunder_stop": {
+      "world": "string"
+    },
+    "world.snow": {
+      "world": "string",
+      "pos": "BlockPos"
+    },
+    "world.fog": {
+      "world": "string",
+      "density": "f32"
+    },
+    "world.ambient": {
+      "world": "string",
+      "sound": "string",
+      "pos": "BlockPos"
+    },
+    "world.chunk_tick": {
+      "world": "string",
+      "chunk_x": "i32",
+      "chunk_z": "i32"
+    },
+    "world.random_tick": {
+      "world": "string",
+      "pos": "BlockPos",
+      "block": "BlockState"
+    },
+    "world.scheduled_tick": {
+      "world": "string",
+      "pos": "BlockPos",
+      "block": "BlockState",
+      "delay": "varint"
+    },
+    "world.fluid_tick": {
+      "world": "string",
+      "pos": "BlockPos",
+      "fluid": "string"
+    },
+    "world.weather_cycle": {
+      "world": "string",
+      "cycle": "bool"
+    },
+    "world.time_cycle": {
+      "world": "string",
+      "cycle": "bool"
+    },
+    "world.keep_inventory": {
+      "world": "string",
+      "keep": "bool"
+    },
+    "world.spawn_phantoms": {
+      "world": "string",
+      "spawn": "bool"
+    },
+    "world.despawn_range": {
+      "world": "string",
+      "range": "varint"
+    },
+    "world.patrol": {
+      "world": "string",
+      "spawn": "bool"
+    },
+    "world.trader": {
+      "world": "string",
+      "spawn": "bool"
+    },
+    "world.raids": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.griefing": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.fire_damage": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.freeze_damage": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.immediate_respawn": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.players_sleeping": {
+      "world": "string",
+      "percentage": "varint"
+    },
+    "world.announce_advancements": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.disable_raids": {
+      "world": "string"
+    },
+    "world.do_daylight_cycle": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_weather_cycle": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_mob_spawning": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_mob_loot": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_tile_entity_drops": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_entity_drops": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_patrol_spawning": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_trader_spawning": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_fire_tick": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_vines_spread": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.do_wandering_trader": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.mob_griefing": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.natural_regeneration": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.pvp": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.send_command_feedback": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.show_death_messages": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.reduced_debug_info": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.locator_bar": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "world.elytra_movement_check": {
+      "world": "string",
+      "enabled": "bool"
+    },
+    "server.player_limit": {
+      "max": "varint"
+    },
+    "server.entity_broadcast": {
+      "range": "f64"
+    },
+    "server.ping": {
+      "player": "PlayerRef",
+      "latency": "i64"
+    },
+    "server.tps": {
+      "tps": "f32"
+    },
+    "server.mspt": {
+      "mspt": "f32"
+    },
+    "server.tick_time": {
+      "ns": "u64"
+    },
+    "server.chunk_save": {
+      "world": "string"
+    },
+    "server.chunk_load": {
+      "world": "string"
+    },
+    "server.autosave": {
+      "interval": "varint"
+    },
+    "server.backup": {
+      "world": "string"
+    },
+    "server.reload": {
+      "plugin": "string"
+    },
+    "server.restart": {
+      "reason": "string"
+    },
+    "server.shutdown": {
+      "reason": "string"
+    },
+    "server.script_hot_reload": {
+      "script": "string"
+    },
+    "server.plugin_hot_reload": {
+      "plugin": "string"
+    },
+    "server.resource_pack": {
+      "url": "string",
+      "hash": "string"
+    },
+    "server.resource_pack_remove": {},
+    "server.tablist_header": {
+      "header": "string"
+    },
+    "server.tablist_footer": {
+      "footer": "string"
+    },
+    "server.bossbar_add": {
+      "id": "string",
+      "title": "string",
+      "color": "string",
+      "style": "string"
+    },
+    "server.bossbar_remove": {
+      "id": "string"
+    },
+    "server.bossbar_set": {
+      "id": "string",
+      "health": "f32"
+    },
+    "server.title": {
+      "player": "PlayerRef",
+      "title": "string",
+      "sub": "string",
+      "fade_in": "varint",
+      "stay": "varint",
+      "fade_out": "varint"
+    },
+    "server.actionbar": {
+      "player": "PlayerRef",
+      "text": "string"
+    },
+    "server.subtitle": {
+      "player": "PlayerRef",
+      "text": "string"
+    },
+    "server.broadcast_title": {
+      "title": "string"
+    },
+    "server.broadcast_actionbar": {
+      "text": "string"
+    },
+    "server.scoreboard_objective": {
+      "name": "string",
+      "display": "string",
+      "type": "string"
+    },
+    "server.scoreboard_score": {
+      "entity": "string",
+      "objective": "string",
+      "value": "varint"
+    },
+    "server.scoreboard_display": {
+      "slot": "varint",
+      "objective": "string"
+    },
+    "server.scoreboard_remove": {
+      "objective": "string"
+    },
+    "server.team_create": {
+      "team": "string",
+      "display": "string"
+    },
+    "server.team_remove": {
+      "team": "string"
+    },
+    "server.team_join": {
+      "team": "string",
+      "player": "PlayerRef"
+    },
+    "server.team_leave": {
+      "team": "string",
+      "player": "PlayerRef"
+    },
+    "server.team_color": {
+      "team": "string",
+      "color": "string"
+    },
+    "server.team_prefix": {
+      "team": "string",
+      "prefix": "string"
+    },
+    "server.team_suffix": {
+      "team": "string",
+      "suffix": "string"
+    },
+    "server.tablist_player": {
+      "player": "PlayerRef",
+      "action": "string"
+    },
+    "server.player_list": {
+      "player": "PlayerRef",
+      "gamemode": "varint",
+      "latency": "varint",
+      "display": "string"
+    },
+    "server.signed_chat": {
+      "player": "PlayerRef",
+      "message": "string",
+      "signature": "bytes"
+    },
+    "server.chat_type": {
+      "type": "string"
+    },
+    "server.decorated_chat": {
+      "player": "PlayerRef",
+      "message": "string",
+      "format": "string"
+    },
+    "server.filtered_chat": {
+      "player": "PlayerRef",
+      "message": "string",
+      "filtered": "string"
+    },
+    "server.system_chat": {
+      "message": "string"
+    },
+    "server.command_sender": {
+      "sender": "CommandSender",
+      "command": "string"
+    },
+    "server.command_block": {
+      "pos": "BlockPos",
+      "command": "string"
+    },
+    "server.function": {
+      "function": "string"
+    },
+    "server.datapack_load": {
+      "datapack": "string"
+    },
+    "server.datapack_enable": {
+      "datapack": "string"
+    },
+    "server.datapack_disable": {
+      "datapack": "string"
+    },
+    "server.plugin_message": {
+      "channel": "string",
+      "data": "bytes"
+    },
+    "server.custom_payload": {
+      "channel": "string",
+      "data": "bytes"
+    },
+    "server.brand": {
+      "brand": "string"
+    },
+    "server.debug": {
+      "player": "PlayerRef",
+      "data": "string"
+    },
+    "server.sample": {
+      "player": "PlayerRef"
+    },
+    "server.ping_start": {
+      "time": "i64"
+    },
+    "server.ping_end": {
+      "time": "i64"
+    },
+    "server.keep_alive": {
+      "player": "PlayerRef",
+      "id": "i64"
+    },
+    "server.transfer": {
+      "player": "PlayerRef",
+      "host": "string",
+      "port": "varint"
+    },
+    "server.cookie": {
+      "player": "PlayerRef",
+      "key": "string",
+      "value": "bytes"
+    },
+    "server.store_cookie": {
+      "player": "PlayerRef",
+      "key": "string",
+      "value": "bytes"
+    },
+    "server.tags": {
+      "tag": "string",
+      "values": "array<string>"
+    },
+    "server.entity_tags": {
+      "entity": "EntityRef",
+      "tags": "array<string>"
+    },
+    "server.scoreboard_tags": {
+      "entity": "string",
+      "tags": "array<string>"
+    },
+    "server.respawn": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "server.dimension": {
+      "player": "PlayerRef",
+      "from": "string",
+      "to": "string"
+    },
+    "server.teleport": {
+      "player": "PlayerRef",
+      "to": "Vec3"
+    },
+    "server.gamemode": {
+      "player": "PlayerRef",
+      "mode": "varint"
+    },
+    "server.effect": {
+      "player": "PlayerRef",
+      "effect": "string",
+      "duration": "varint",
+      "amplifier": "varint"
+    },
+    "server.remove_effect": {
+      "player": "PlayerRef",
+      "effect": "string"
+    },
+    "server.weather": {
+      "world": "string",
+      "weather": "string",
+      "duration": "varint"
+    },
+    "server.time": {
+      "world": "string",
+      "time": "i64"
+    },
+    "server.difficulty": {
+      "world": "string",
+      "difficulty": "varint"
+    },
+    "server.gamerule": {
+      "world": "string",
+      "rule": "string",
+      "value": "string"
+    },
+    "server.op": {
+      "player": "PlayerRef",
+      "level": "varint"
+    },
+    "server.deop": {
+      "player": "PlayerRef"
+    },
+    "server.kick": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "server.ban": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "server.pardon": {
+      "player": "PlayerRef"
+    },
+    "server.whitelist_add": {
+      "player": "PlayerRef"
+    },
+    "server.whitelist_remove": {
+      "player": "PlayerRef"
+    },
+    "server.save": {
+      "world": "string"
+    },
+    "server.save_all": {
+      "flush": "bool"
+    },
+    "server.save_off": {},
+    "server.save_on": {},
+    "server.saving": {
+      "enabled": "bool"
+    },
+    "network.login_start": {
+      "player": "PlayerRef",
+      "name": "string",
+      "uuid": "uuid"
+    },
+    "network.login_success": {
+      "player": "PlayerRef",
+      "uuid": "uuid",
+      "session": "string"
+    },
+    "network.login_disconnect": {
+      "player": "PlayerRef",
+      "reason": "string"
+    },
+    "network.encryption_request": {
+      "player": "PlayerRef",
+      "public_key": "bytes"
+    },
+    "network.encryption_response": {
+      "player": "PlayerRef",
+      "shared_secret": "bytes"
+    },
+    "network.compress": {
+      "player": "PlayerRef",
+      "threshold": "varint"
+    },
+    "network.decompress": {
+      "player": "PlayerRef",
+      "threshold": "varint"
+    },
+    "network.config": {
+      "player": "PlayerRef",
+      "phase": "string"
+    },
+    "network.config_client": {
+      "player": "PlayerRef",
+      "data": "bytes"
+    },
+    "network.config_server": {
+      "player": "PlayerRef",
+      "data": "bytes"
+    },
+    "network.config_finish": {
+      "player": "PlayerRef"
+    },
+    "network.pong": {
+      "player": "PlayerRef",
+      "id": "i64"
+    },
+    "network.transfer": {
+      "player": "PlayerRef",
+      "host": "string",
+      "port": "varint"
+    },
+    "network.cookie_request": {
+      "player": "PlayerRef",
+      "key": "string"
+    },
+    "network.cookie_response": {
+      "player": "PlayerRef",
+      "key": "string",
+      "value": "bytes"
+    },
+    "network.store_cookie": {
+      "player": "PlayerRef",
+      "key": "string",
+      "value": "bytes"
+    },
+    "network.tags": {
+      "player": "PlayerRef",
+      "tags": "nbt"
+    },
+    "network.entity_tags": {
+      "player": "PlayerRef",
+      "tags": "nbt"
+    },
+    "network.known_packs": {
+      "player": "PlayerRef",
+      "packs": "nbt"
+    },
+    "network.custom_report": {
+      "player": "PlayerRef",
+      "data": "bytes"
+    },
+    "network.server_links": {
+      "player": "PlayerRef",
+      "links": "nbt"
+    },
+    "network.clear_dialog": {
+      "player": "PlayerRef"
+    },
+    "network.show_dialog": {
+      "player": "PlayerRef",
+      "dialog": "nbt"
+    },
+    "network.debug_sample": {
+      "player": "PlayerRef",
+      "data": "bytes"
+    },
+    "network.chunk_batch_start": {
+      "player": "PlayerRef"
+    },
+    "network.chunk_batch_end": {
+      "player": "PlayerRef",
+      "chunks": "varint"
+    },
+    "network.set_cursor": {
+      "player": "PlayerRef",
+      "item": "ItemStack"
+    },
+    "network.player_position": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "network.player_look": {
+      "player": "PlayerRef",
+      "yaw": "f32",
+      "pitch": "f32"
+    },
+    "network.player_abilities": {
+      "player": "PlayerRef",
+      "flags": "u8"
+    },
+    "network.player_action": {
+      "player": "PlayerRef",
+      "action": "varint"
+    },
+    "network.player_command": {
+      "player": "PlayerRef",
+      "action": "varint"
+    },
+    "network.player_input": {
+      "player": "PlayerRef",
+      "forward": "f32",
+      "sprint": "bool",
+      "jump": "bool"
+    },
+    "network.vehicle_move": {
+      "player": "PlayerRef",
+      "pos": "Vec3"
+    },
+    "network.boat_move": {
+      "player": "PlayerRef",
+      "paddle": "bool"
+    },
+    "network.client_settings": {
+      "player": "PlayerRef",
+      "locale": "string",
+      "view": "u8"
+    },
+    "network.client_status": {
+      "player": "PlayerRef",
+      "action": "varint"
+    },
+    "network.plugin_message": {
+      "player": "PlayerRef",
+      "channel": "string",
+      "data": "bytes"
+    },
+    "network.debug_packet": {
+      "player": "PlayerRef",
+      "channel": "string",
+      "data": "bytes"
+    },
+    "network.chunk_batch_received": {
+      "player": "PlayerRef",
+      "per_tick": "f32"
+    },
+    "network.player_loaded": {
+      "player": "PlayerRef"
+    },
+    "network.session": {
+      "player": "PlayerRef",
+      "session": "string"
+    },
+    "network.pick_item": {
+      "player": "PlayerRef",
+      "slot": "varint"
+    },
+    "network.set_beacon": {
+      "player": "PlayerRef",
+      "primary": "varint",
+      "secondary": "varint"
+    },
+    "network.set_command_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "command": "string"
+    },
+    "network.set_structure": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "network.set_jigsaw": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "network.set_test": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "network.update_sign": {
+      "player": "PlayerRef",
+      "pos": "BlockPos",
+      "lines": "array<string>"
+    },
+    "network.select_trade": {
+      "player": "PlayerRef",
+      "slot": "varint"
+    },
+    "network.craft_recipe": {
+      "player": "PlayerRef",
+      "recipe": "varint"
+    },
+    "network.recipe_book": {
+      "player": "PlayerRef",
+      "book_type": "varint"
+    },
+    "network.set_creative": {
+      "player": "PlayerRef",
+      "slot": "i16",
+      "item": "ItemStack"
+    },
+    "network.set_difficulty": {
+      "player": "PlayerRef",
+      "difficulty": "u8"
+    },
+    "network.player_session": {
+      "player": "PlayerRef",
+      "session": "uuid"
+    },
+    "network.paddle_boat": {
+      "player": "PlayerRef",
+      "left": "bool",
+      "right": "bool"
+    },
+    "network.pick_item_block": {
+      "player": "PlayerRef",
+      "pos": "BlockPos"
+    },
+    "chat.message": {
+      "sender": "CommandSender",
+      "message": "string",
+      "cancel": "bool"
+    },
+    "chat.command": {
+      "sender": "CommandSender",
+      "command": "string",
+      "args": "array<string>",
+      "cancel": "bool"
+    },
+    "chat.console": {
+      "line": "string"
+    },
+    "chat.announcement": {
+      "message": "string"
+    },
+    "chat.system": {
+      "message": "string"
+    },
+    "chat.actionbar": {
+      "player": "PlayerRef",
+      "text": "string"
+    },
+    "chat.title": {
+      "player": "PlayerRef",
+      "title": "string"
+    },
+    "chat.subtitle": {
+      "player": "PlayerRef",
+      "text": "string"
+    }
+  },
+  "types": {
+    "varint": {
+      "c": "uint32_t",
+      "bits": 7,
+      "desc": "LEB128 variable-length integer"
+    },
+    "i32": {
+      "c": "int32_t",
+      "bits": 32,
+      "desc": "Big-endian signed 32-bit"
+    },
+    "i64": {
+      "c": "int64_t",
+      "bits": 64,
+      "desc": "Big-endian signed 64-bit"
+    },
+    "i16": {
+      "c": "int16_t",
+      "bits": 16,
+      "desc": "Big-endian signed 16-bit"
+    },
+    "i8": {
+      "c": "int8_t",
+      "bits": 8,
+      "desc": "Signed 8-bit"
+    },
+    "u8": {
+      "c": "uint8_t",
+      "bits": 8,
+      "desc": "Unsigned 8-bit"
+    },
+    "f32": {
+      "c": "float",
+      "bits": 32,
+      "desc": "Big-endian IEEE-754 float"
+    },
+    "f64": {
+      "c": "double",
+      "bits": 64,
+      "desc": "Big-endian IEEE-754 double"
+    },
+    "bool": {
+      "c": "uint8_t",
+      "bits": 1,
+      "desc": "0/1 boolean"
+    },
+    "string": {
+      "c": "bc_str_t",
+      "bits": 0,
+      "desc": "Varint-length-prefixed UTF-8"
+    },
+    "bytes": {
+      "c": "bc_nbt_t",
+      "bits": 0,
+      "desc": "Byte blob"
+    },
+    "nbt": {
+      "c": "bc_nbt_t",
+      "bits": 0,
+      "desc": "Named Binary Tag blob"
+    },
+    "uuid": {
+      "c": "bc_uuid_t",
+      "bits": 128,
+      "desc": "128-bit identifier"
+    },
+    "block_pos": {
+      "c": "bc_pos_t",
+      "bits": 64,
+      "desc": "Encoded block position"
+    },
+    "array": {
+      "c": "bc_arr_t",
+      "bits": 0,
+      "desc": "Varint-length array"
+    },
+    "opt": {
+      "c": "bc_opt_t",
+      "bits": 0,
+      "desc": "Optional value (has flag + payload)"
+    }
+  }
+}

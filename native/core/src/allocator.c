@@ -146,21 +146,21 @@ void bc_free(bc_allocator_t *alloc, void *ptr, size_t size) {
 
   /* Arena pointers are reclaimed wholesale (arena reset); never free() them.
    * Only size-class blocks that live inside the arena go on a free list. */
-  if (alloc->arena_base &&
-      (uint8_t *)ptr >= (uint8_t *)alloc->arena_base &&
+  if (alloc->arena_base && (uint8_t *)ptr >= (uint8_t *)alloc->arena_base &&
       (uint8_t *)ptr < (uint8_t *)alloc->arena_base + alloc->arena_size) {
     for (size_t i = 0; i < alloc->num_classes; i++) {
       if (size <= alloc->classes[i].size) {
         void *head = atomic_load(&alloc->classes[i].free_list);
         *(void **)ptr = head;
-        while (!atomic_compare_exchange_weak(&alloc->classes[i].free_list, &head,
-                                             ptr)) {
+        while (!atomic_compare_exchange_weak(&alloc->classes[i].free_list,
+                                             &head, ptr)) {
           *(void **)ptr = head;
         }
         return;
       }
     }
-    /* Arena pointer with no matching size class: leave for wholesale reclaim. */
+    /* Arena pointer with no matching size class: leave for wholesale reclaim.
+     */
     return;
   }
   /* Non-arena pointer (malloc fallback): free directly. */

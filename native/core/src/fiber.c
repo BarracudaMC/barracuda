@@ -253,14 +253,15 @@ bc_fiber_t *bc_fiber_spawn(bc_scheduler_t *sched, bc_fiber_fn_t fn, void *arg,
   if (f->priority < 0)
     f->priority = 0;
   f->state = 0;
-  /* pthread allocates its own stack via pthread_attr_setstacksize; no malloc. */
+  /* pthread allocates its own stack via pthread_attr_setstacksize; no malloc.
+   */
   f->stack = NULL;
 
   pthread_attr_t attr;
   pthread_attr_init(&attr);
   pthread_attr_setstacksize(&attr, BC_FIBER_STACK_SIZE);
-  if (pthread_create(&f->thread, &attr, (void *(*)(void *))(uintptr_t)fn, arg) !=
-      0) {
+  if (pthread_create(&f->thread, &attr, (void *(*)(void *))(uintptr_t)fn,
+                     arg) != 0) {
     pthread_attr_destroy(&attr);
     free(f);
     return NULL;

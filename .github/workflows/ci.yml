@@ -31,6 +31,14 @@ jobs:
       - name: just setup
         run: just setup
 
+      - name: Install zizmor (free CLI, not in mise registry)
+        run: |
+          tmp=$(mktemp -d)
+          curl -sSfL https://github.com/woodruffw/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$tmp"
+          sudo install "$(find "$tmp" -type f -name zizmor | head -1)" /usr/local/bin/zizmor
+          zizmor --version
+
       - name: just check-all
         run: just check-all
 

@@ -7,7 +7,7 @@
 FROM rust:1.83-slim-bookworm AS rust-build
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        cmake ninja-build pkg-config libzstd-dev liburing-dev ca-certificates \
+        cmake ninja-build pkg-config libzstd-dev ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
@@ -15,17 +15,15 @@ COPY native ./native
 RUN cargo build --workspace --release --locked
 
 # ---- stage 2: build the Java launcher (fat jar, no committed binaries) ----
-FROM eclipse-temurin:17-jdk-jammy AS java-build
+FROM gradle:8.5-jdk17 AS java-build
 WORKDIR /src
 COPY launcher ./launcher
-RUN apt-get update && apt-get install -y --no-install-recommends gradle \
-    && rm -rf /var/lib/apt/lists/* \
-    && gradle -p launcher build --no-daemon
+RUN gradle -p launcher build --no-daemon
 
 # ---- stage 3: runtime ----
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libzstd1 liburing1 ca-certificates \
+        libzstd1 ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home barracuda
 WORKDIR /app

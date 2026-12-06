@@ -8,8 +8,8 @@
 #![allow(missing_docs)]
 
 use crate::protocol::{
-    chunk_data, keep_alive, login_success, parse_handshake, status_response, ConnState,
-    PlaySession, Reader, Writer,
+    chunk_data, config_packets, keep_alive, login_success, parse_handshake, status_response,
+    ConnState, PlaySession, Reader, Writer,
 };
 use crate::worldgen;
 use std::io::{Read, Write};
@@ -159,6 +159,7 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
     let mut state = ConnState::Handshake;
     let mut session = PlaySession::new(0);
     let mut entity_counter = 0i32;
+    let mut config_sent = false;
 
     loop {
         let frame = match read_frame(&mut stream) {
@@ -207,36 +208,45 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                 if write_frame(&mut stream, &ls).is_err() {
                     return;
                 }
-                /* login success -> config -> play */
+                /* login success -> configuration (client acks, then config) */
                 entity_counter += 1;
                 session = PlaySession::new(entity_counter);
-                state = ConnState::Play;
-                /* send join + chunks immediately */
-                for p in session.join_packets(motd, max_players) {
-                    if write_frame(&mut stream, &p).is_err() {
-                        return;
-                    }
-                }
-                /* send a 3x3 area of chunks around spawn (served from cache) */
-                for cz in -1..=1 {
-                    for cx in -1..=1 {
-                        let blob = cache.get_or_build(cx, cz);
-                        let cd = chunk_data(cx, cz, &blob);
-                        if write_frame(&mut stream, &cd).is_err() {
+                state = ConnState::Config;
+            }
+            ConnState::Config => {
+                /* first config packet is Login Acknowledged (serverbound 0x03);
+                 * send registries + finish, then wait for Acknowledge Finish. */
+                if !config_sent {
+                    for p in config_packets() {
+                        if write_frame(&mut stream, &p).is_err() {
                             return;
                         }
-                        session.chunks_sent += 1;
+                    }
+                    config_sent = true;
+                } else {
+                    /* Acknowledge Finish Configuration -> play */
+                    state = ConnState::Play;
+                    for p in session.join_packets(motd, max_players) {
+                        if write_frame(&mut stream, &p).is_err() {
+                            return;
+                        }
+                    }
+                    for cz in -1..=1 {
+                        for cx in -1..=1 {
+                            let blob = cache.get_or_build(cx, cz);
+                            let cd = chunk_data(cx, cz, &blob);
+                            if write_frame(&mut stream, &cd).is_err() {
+                                return;
+                            }
+                            session.chunks_sent += 1;
+                        }
                     }
                 }
             }
             ConnState::Play => {
-                /* keep-alive every ~20 ticks (simplified: on any packet) */
+                /* keep-alive on any client packet */
                 let ka = keep_alive(session.keep_alive_id);
                 let _ = write_frame(&mut stream, &ka);
-                /* read client position (serverbound 0x13/0x14) - ignore for now */
-            }
-            ConnState::Config => {
-                state = ConnState::Play;
             }
         }
     }

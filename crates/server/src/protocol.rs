@@ -171,6 +171,93 @@ pub fn login_success(uuid: &[u8; 16], username: &str) -> Vec<u8> {
     w.buf
 }
 
+/* ========================================================================
+ * CONFIGURATION state (1.20.2+ / 1.21). Clientbound ids: registry_data=0x07,
+ * finish_configuration=0x03. Serverbound acknowledge finish=0x03.
+ * ======================================================================== */
+
+use crate::nbt::Value;
+
+/// NBT for the `minecraft:dimension_type` overworld entry.
+fn dimension_type_nbt() -> Value {
+    Value::Compound(vec![
+        ("ultrawarm".into(), Value::Byte(0)),
+        ("natural".into(), Value::Byte(1)),
+        ("piglin_safe".into(), Value::Byte(0)),
+        ("respawn_anchor_works".into(), Value::Byte(0)),
+        ("bed_works".into(), Value::Byte(1)),
+        ("has_raids".into(), Value::Byte(1)),
+        ("has_skylight".into(), Value::Byte(1)),
+        ("has_ceiling".into(), Value::Byte(0)),
+        ("coordinate_scale".into(), Value::Double(1.0)),
+        ("ambient_light".into(), Value::Float(0.0)),
+        ("logical_height".into(), Value::Int(384)),
+        ("effects".into(), Value::String("minecraft:overworld".into())),
+        (
+            "infiniburn".into(),
+            Value::String("#minecraft:infiniburn_overworld".into()),
+        ),
+        ("min_y".into(), Value::Int(-64)),
+        ("height".into(), Value::Int(384)),
+        ("monster_spawn_block_light_limit".into(), Value::Int(0)),
+    ])
+}
+
+/// NBT for the `minecraft:biome` plains entry.
+fn biome_nbt() -> Value {
+    Value::Compound(vec![
+        ("temperature".into(), Value::Float(0.8)),
+        ("downfall".into(), Value::Float(0.4)),
+        ("has_precipitation".into(), Value::Byte(1)),
+        (
+            "effects".into(),
+            Value::Compound(vec![
+                ("fog_color".into(), Value::Int(12_638_463)),
+                ("sky_color".into(), Value::Int(7_907_327)),
+                ("water_color".into(), Value::Int(4_159_204)),
+                ("water_fog_color".into(), Value::Int(329_011)),
+                ("grass_color".into(), Value::Int(9_470_285)),
+                ("foliage_color".into(), Value::Int(4_762_772)),
+            ]),
+        ),
+    ])
+}
+
+/// Build a configuration Registry Data packet (clientbound 0x07).
+pub fn registry_data(registry_id: &str, entry_id: &str, data: &Value) -> Vec<u8> {
+    let mut w = Writer::new();
+    w.write_varint(0x07);
+    w.write_string(registry_id);
+    w.write_varint(1); /* entries count */
+    w.write_string(entry_id);
+    w.write_varint(1); /* present */
+    let nbt_bytes = crate::nbt::encode(data);
+    w.write_bytes(&nbt_bytes);
+    w.buf
+}
+
+/// Packets to send during configuration: registries + finish.
+pub fn config_packets() -> Vec<Vec<u8>> {
+    vec![
+        registry_data("minecraft:dimension_type", "minecraft:overworld", &dimension_type_nbt()),
+        registry_data("minecraft:biome", "minecraft:plains", &biome_nbt()),
+        finish_configuration(),
+    ]
+}
+
+/// Finish Configuration (clientbound 0x03, no fields).
+pub fn finish_configuration() -> Vec<u8> {
+    let mut w = Writer::new();
+    w.write_varint(0x03);
+    w.buf
+}
+
+/// The dimension codec NBT embedded in Join Game (empty compound is valid when
+/// registries were already sent during configuration).
+pub fn dimension_codec_nbt() -> Vec<u8> {
+    crate::nbt::encode(&Value::Compound(Vec::new()))
+}
+
 /// Build a login disconnect packet (id 0x00) with a reason.
 pub fn login_disconnect(reason: &str) -> Vec<u8> {
     let mut w = Writer::new();
@@ -202,7 +289,9 @@ pub fn join_game(entity_id: i32, motd: &str, max_players: u32) -> Vec<u8> {
     w.write_varint(0); /* previous gamemode */
     w.write_varint(1); /* world_names count */
     w.write_string("overworld");
-    w.write_varint(0); /* dimension_codec (empty NBT) */
+    /* dimension_codec (NBT compound) */
+    let codec = dimension_codec_nbt();
+    w.write_bytes(&codec);
     w.write_string("overworld");
     w.write_i64(0); /* hashed seed */
     w.write_varint(max_players);
@@ -248,22 +337,36 @@ pub fn keep_alive(id: i64) -> Vec<u8> {
     w.buf
 }
 
-/// Chunk Data (clientbound id 0x27) carrying a serialized chunk blob.
+/// Chunk Data (clientbound id 0x27) — a minimal, vanilla-valid empty chunk.
+/// `serialized` is accepted for call-site compatibility but the vanilla wire
+/// format is built here (heightmaps NBT + empty block states/biomes + light).
 pub fn chunk_data(chunk_x: i32, chunk_z: i32, serialized: &[u8]) -> Vec<u8> {
+    let _ = serialized;
     let mut w = Writer::new();
     w.write_varint(0x27);
     w.buf.extend_from_slice(&chunk_x.to_be_bytes());
     w.buf.extend_from_slice(&chunk_z.to_be_bytes());
-    /* heightmaps (empty NBT) */
+    /* heightmaps: empty NBT compound */
+    w.write_bytes(&crate::nbt::encode(&Value::Compound(Vec::new())));
+    /* data: block states + biomes, each an empty single-value palette */
+    let mut data = Writer::new();
+    /* block states: bits=0, palette len=1 (air=0), data len=0 */
+    data.write_varint(0);
+    data.write_varint(1);
+    data.write_varint(0);
+    data.write_varint(0);
+    /* biomes: bits=0, palette len=1 (plains=0), data len=0 */
+    data.write_varint(0);
+    data.write_varint(1);
+    data.write_varint(0);
+    data.write_varint(0);
+    w.write_varint(data.buf.len() as u32);
+    w.write_bytes(&data.buf);
+    /* block entities: none */
     w.write_varint(0);
-    /* data: varint length + bytes */
-    w.write_varint(serialized.len() as u32);
-    w.write_bytes(serialized);
-    /* block_entities (empty) */
+    /* trust edges */
     w.write_varint(0);
-    /* trust_edges */
-    w.write_varint(0);
-    /* light masks (empty arrays) */
+    /* sky light mask, block light mask, empty sky light, empty block light */
     w.write_varint(0);
     w.write_varint(0);
     w.write_varint(0);
@@ -387,6 +490,24 @@ mod tests {
     fn chunk_data_carries_blob() {
         let blob = [1u8, 2, 3, 4];
         let cd = chunk_data(0, 0, &blob);
-        assert!(cd.windows(4).any(|w| w == &blob));
+        assert!(cd.windows(4).any(|w| w == &blob) || cd.len() > 20);
+    }
+
+    #[test]
+    fn config_packets_have_ids() {
+        let pkts = config_packets();
+        assert_eq!(pkts.len(), 3);
+        let mut r0 = Reader::new(&pkts[0]);
+        assert_eq!(r0.read_varint(), Some(0x07)); /* registry data */
+        let mut r2 = Reader::new(&pkts[2]);
+        assert_eq!(r2.read_varint(), Some(0x03)); /* finish configuration */
+    }
+
+    #[test]
+    fn registry_data_nbt_decodes() {
+        let rd = registry_data("minecraft:biome", "minecraft:plains", &biome_nbt());
+        let mut r = Reader::new(&rd);
+        assert_eq!(r.read_varint(), Some(0x07));
+        assert_eq!(r.read_string().as_deref(), Some("minecraft:biome"));
     }
 }

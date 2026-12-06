@@ -18,6 +18,9 @@ RUN cargo build --workspace --release --locked
 FROM gradle:8.5-jdk17 AS java-build
 WORKDIR /src
 COPY launcher ./launcher
+# The fat jar bundles the native engine at the JNA resource path, so the
+# freshly built cdylib must be present before gradle runs.
+COPY --from=rust-build /src/target/release/libengine.so /src/target/release/libengine.so
 RUN gradle -p launcher build --no-daemon
 
 # ---- stage 3: runtime ----
@@ -31,7 +34,7 @@ COPY --from=rust-build /src/target/release/barracuda /app/barracuda
 COPY --from=java-build /src/launcher/build/libs/server.jar /app/server.jar
 COPY plugins /app/plugins
 COPY web /app/web
-COPY server.example.toml /app/server.example.toml
+COPY server.example.toml /app/server.toml
 RUN mkdir -p /app/world /app/logs && chown -R barracuda:barracuda /app
 USER barracuda
 EXPOSE 25565/tcp

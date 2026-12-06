@@ -52,11 +52,11 @@ tasks.register('fatJar', Jar) {
     from('../target/release') {
         include 'libengine.so'
         rename 'libengine.so', 'libbarracuda_engine.so'
-        into 'com/sun/jna/linux-x86-64'
+        into 'native'
     }
     from('../dist/lib') {
         include 'libbarracuda_engine.so'
-        into 'com/sun/jna/linux-x86-64'
+        into 'native'
     }
 }
 

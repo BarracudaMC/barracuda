@@ -149,11 +149,31 @@ pub fn parse_handshake(buf: &[u8]) -> Option<Handshake> {
     })
 }
 
+/// Escape a string for safe inclusion in a JSON string literal.
+fn json_escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
 /// Build a status response (server list ping) JSON.
 pub fn status_response(motd: &str, max_players: u32, online: u32, protocol: i32) -> Vec<u8> {
     let json = format!(
         "{{\"version\":{{\"name\":\"Barracuda\",\"protocol\":{}}},\"players\":{{\"max\":{},\"online\":{},\"sample\":[]}},\"description\":{{\"text\":\"{}\"}}}}",
-        protocol, max_players, online, motd
+        protocol,
+        max_players,
+        online,
+        json_escape(motd)
     );
     let mut w = Writer::new();
     w.write_varint(json.len() as u32);

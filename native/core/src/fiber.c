@@ -30,6 +30,7 @@ typedef struct {
   _Atomic size_t tail;
   size_t cap;
   _Atomic size_t len;
+  pthread_mutex_t lock; /* serializes push/pop/steal (correctness) */
 } bc_deque_t;
 
 struct bc_fiber {
@@ -49,6 +50,7 @@ typedef struct {
 struct bc_scheduler {
   bc_deque_t **deques;
   unsigned num_workers;
+  unsigned created; /* workers actually started (for safe join) */
   pthread_t *workers;
   _Atomic bool running;
   _Atomic size_t active_fibers;
@@ -60,42 +62,58 @@ static void bc_deque_init(bc_deque_t *d, size_t cap) {
   atomic_store(&d->tail, 0);
   d->cap = cap;
   atomic_store(&d->len, 0);
+  pthread_mutex_init(&d->lock, NULL);
 }
 
-static void bc_deque_destroy(bc_deque_t *d) { free(d->items); }
+static void bc_deque_destroy(bc_deque_t *d) {
+  free(d->items);
+  pthread_mutex_destroy(&d->lock);
+}
 
 static bool bc_deque_push(bc_deque_t *d, void *item) __attribute__((unused));
 static bool bc_deque_push(bc_deque_t *d, void *item) {
+  pthread_mutex_lock(&d->lock);
   size_t len = atomic_load(&d->len);
-  if (len >= d->cap)
+  if (len >= d->cap) {
+    pthread_mutex_unlock(&d->lock);
     return false;
+  }
   size_t tail = atomic_load(&d->tail);
   d->items[tail] = item;
   atomic_store(&d->tail, (tail + 1) % d->cap);
   atomic_store(&d->len, len + 1);
+  pthread_mutex_unlock(&d->lock);
   return true;
 }
 
 static void *bc_deque_pop(bc_deque_t *d) {
+  pthread_mutex_lock(&d->lock);
   size_t len = atomic_load(&d->len);
-  if (len == 0)
+  if (len == 0) {
+    pthread_mutex_unlock(&d->lock);
     return NULL;
+  }
   size_t head = atomic_load(&d->head);
   void *item = d->items[head];
   atomic_store(&d->head, (head + 1) % d->cap);
   atomic_store(&d->len, len - 1);
+  pthread_mutex_unlock(&d->lock);
   return item;
 }
 
 static void *bc_deque_steal(bc_deque_t *d) {
+  pthread_mutex_lock(&d->lock);
   size_t len = atomic_load(&d->len);
-  if (len == 0)
+  if (len == 0) {
+    pthread_mutex_unlock(&d->lock);
     return NULL;
+  }
   size_t tail = atomic_load(&d->tail);
   tail = (tail + d->cap - 1) % d->cap;
   void *item = d->items[tail];
   atomic_store(&d->tail, tail);
   atomic_store(&d->len, len - 1);
+  pthread_mutex_unlock(&d->lock);
   return item;
 }
 
@@ -186,6 +204,8 @@ bc_scheduler_t *bc_scheduler_create(unsigned num_workers,
 
   for (unsigned i = 0; i < num_workers; i++) {
     bc_worker_arg_t *wa = calloc(1, sizeof(bc_worker_arg_t));
+    if (!wa)
+      break;
     wa->sched = sched;
     wa->idx = i;
     if (pthread_create(&sched->workers[i], NULL, bc_worker_loop, wa) != 0) {
@@ -193,6 +213,7 @@ bc_scheduler_t *bc_scheduler_create(unsigned num_workers,
       atomic_store(&sched->running, false);
       break;
     }
+    sched->created = i + 1;
     if (cpu_affinity) {
       cpu_set_t cpuset;
       CPU_ZERO(&cpuset);
@@ -207,7 +228,7 @@ void bc_scheduler_destroy(bc_scheduler_t *sched) {
   if (!sched)
     return;
   atomic_store(&sched->running, false);
-  for (unsigned i = 0; i < sched->num_workers; i++) {
+  for (unsigned i = 0; i < sched->created; i++) {
     pthread_join(sched->workers[i], NULL);
   }
   size_t total_queues = BC_NUM_PRIORITY_QUEUES * sched->num_workers;
@@ -232,16 +253,18 @@ bc_fiber_t *bc_fiber_spawn(bc_scheduler_t *sched, bc_fiber_fn_t fn, void *arg,
   if (f->priority < 0)
     f->priority = 0;
   f->state = 0;
-  f->stack = malloc(BC_FIBER_STACK_SIZE);
-  if (!f->stack) {
-    free(f);
-    return NULL;
-  }
+  /* pthread allocates its own stack via pthread_attr_setstacksize; no malloc. */
+  f->stack = NULL;
 
   pthread_attr_t attr;
   pthread_attr_init(&attr);
   pthread_attr_setstacksize(&attr, BC_FIBER_STACK_SIZE);
-  pthread_create(&f->thread, &attr, (void *(*)(void *))(uintptr_t)fn, arg);
+  if (pthread_create(&f->thread, &attr, (void *(*)(void *))(uintptr_t)fn, arg) !=
+      0) {
+    pthread_attr_destroy(&attr);
+    free(f);
+    return NULL;
+  }
   pthread_attr_destroy(&attr);
 
   atomic_store(&f->state, 1);
@@ -266,7 +289,7 @@ bool bc_fiber_join(bc_fiber_t *fiber) {
   if (!fiber)
     return false;
   pthread_join(fiber->thread, NULL);
-  free(fiber->stack);
+  free(fiber->stack); /* NULL-safe; stack is owned by pthread */
   free(fiber);
   return true;
 }

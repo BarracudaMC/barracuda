@@ -98,19 +98,31 @@ void bc_write_vec3(bc_packet_t *pkt, bc_vec3_t v) {
   pkt->len += 12;
 }
 
+/* Varint byte length for a value (1..5). */
+static inline size_t bc_varint_size(uint32_t v) {
+  size_t n = 1;
+  while (v >= 0x80) {
+    v >>= 7;
+    n++;
+  }
+  return n;
+}
+
 void bc_write_bytes(bc_packet_t *pkt, const void *data, size_t len) {
-  bc_write_varint(pkt, (uint32_t)len); /* length prefix */
-  if (pkt->len + len > pkt->cap)
+  /* Check capacity for the whole write (length prefix + payload) up front so a
+   * failure never leaves a dangling length prefix with no payload. */
+  if (pkt->len + bc_varint_size((uint32_t)len) + len > pkt->cap)
     return;
+  bc_write_varint(pkt, (uint32_t)len); /* length prefix */
   memcpy(pkt->buffer + pkt->len, data, len);
   pkt->len += len;
 }
 
 void bc_write_string(bc_packet_t *pkt, const char *str) {
   size_t slen = strlen(str);
-  bc_write_varint(pkt, (uint32_t)slen);
-  if (pkt->len + slen > pkt->cap)
+  if (pkt->len + bc_varint_size((uint32_t)slen) + slen > pkt->cap)
     return;
+  bc_write_varint(pkt, (uint32_t)slen);
   memcpy(pkt->buffer + pkt->len, str, slen);
   pkt->len += slen;
 }

@@ -55,14 +55,16 @@ pub fn generate_section(cx: i32, cz: i32, seed: i64) -> Section {
         for x in 0..16 {
             let wx = cx * 16 + x;
             let wz = cz * 16 + z;
-            let h = (value_noise(wx as f32 * 0.02, wz as f32 * 0.02, seed) * 40.0) as i32 + 40;
+            // Height within this 16-block section (0..16), so terrain, water and
+            // air branches are all reachable (was always >= 40 -> solid stone).
+            let h = (value_noise(wx as f32 * 0.02, wz as f32 * 0.02, seed) * 8.0) as i32 + 8;
             for y in 0..16 {
                 let idx = (y * 16 * 16 + z * 16 + x) as usize;
                 let block = if y == 0 {
                     1 /* bedrock/stone */
                 } else if (y as i32) < h {
                     1 /* stone */
-                } else if (y as i32) < 62 {
+                } else if (y as i32) < 12 {
                     8 /* water */
                 } else {
                     0 /* air */

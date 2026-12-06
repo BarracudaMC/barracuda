@@ -48,7 +48,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        arch: [x86_64, aarch64]
+        # x86_64 only: aarch64 would need a full cross toolchain (C + Rust +
+        # Lua + Gradle) and is not built here to avoid shipping a mislabeled
+        # binary. Re-enable once cross-compilation is wired up.
+        arch: [x86_64]
     steps:
       - uses: actions/checkout@v4
 
@@ -62,10 +65,6 @@ jobs:
         with:
           install: true
           cache: true
-
-      - name: Cross toolchain (aarch64)
-        if: matrix.arch == 'aarch64'
-        run: sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
 
       - name: Build release
         run: just build-release

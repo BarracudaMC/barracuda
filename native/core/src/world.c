@@ -370,6 +370,10 @@ size_t bc_chunk_deserialize(const uint8_t *in, size_t len, uint16_t *out,
   o += 2;
   if (plen == 0 || plen > 256)
     return 0;
+  /* Bounds-check the palette (plen*2) and the trailing bits_per_block byte
+   * before any read. Prevents OOB reads on truncated/malformed input. */
+  if (plen > (SIZE_MAX / 2) || o + (size_t)plen * 2 + 1 > len)
+    return 0;
   bc_palette_section_t ps;
   ps.palette_len = plen;
   ps.palette = malloc(plen * 2);

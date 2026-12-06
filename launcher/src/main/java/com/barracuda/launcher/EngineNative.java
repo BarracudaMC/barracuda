@@ -30,8 +30,7 @@ public final class EngineNative {
     }
 
     /** Resource path inside server.jar where the fat jar bundles the engine. */
-    private static final String RESOURCE_PATH =
-            "/com/sun/jna/linux-x86-64/libbarracuda_engine.so";
+    private static final String RESOURCE_PATH = "/native/libbarracuda_engine.so";
 
     private static Engine engine;
 

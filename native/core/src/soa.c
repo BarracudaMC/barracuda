@@ -52,6 +52,9 @@ void *bc_frame_alloc(bc_frame_arena_t *fa, size_t size, size_t align) {
     return NULL;
   if (align == 0)
     align = 8;
+  /* Alignment must be a power of two for the mask trick below. */
+  if (align & (align - 1))
+    align = 8;
   size_t aligned = (fa->used + align - 1) & ~(align - 1);
   if (aligned + size > fa->size)
     return NULL;

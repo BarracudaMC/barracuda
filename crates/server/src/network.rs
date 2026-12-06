@@ -54,7 +54,8 @@ impl NetworkHandle {
         let listener = self.listener.as_ref()?;
         match listener.accept() {
             Ok((stream, _addr)) => {
-                let _ = stream.set_nonblocking(true);
+                // Keep streams blocking so write_all never leaves a partial
+                // frame on the wire (WouldBlock mid-write would desync a peer).
                 let _ = stream.set_nodelay(true);
                 let id = PlayerId(self.next_id.fetch_add(1, Ordering::Relaxed));
                 self.players.insert(id, stream);

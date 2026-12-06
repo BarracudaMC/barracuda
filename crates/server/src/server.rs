@@ -47,7 +47,7 @@ pub fn serialize_chunk(blocks: &[u16], size: i32) -> Vec<u8> {
     let mut out = Vec::with_capacity(16 + palette.len() * 2 + (total_bits + 7) / 8);
     out.extend_from_slice(&0x42434843u32.to_be_bytes()); /* "BCCH" */
     out.extend_from_slice(&size.to_be_bytes());
-    out.extend_from_slice(&(palette.len() as u16).to_be_bytes());
+    out.extend_from_slice(&(palette.len().min(u16::MAX as usize) as u16).to_be_bytes());
     for &p in &palette {
         out.extend_from_slice(&p.to_be_bytes());
     }
@@ -214,9 +214,14 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                 state = ConnState::Config;
             }
             ConnState::Config => {
-                /* first config packet is Login Acknowledged (serverbound 0x03);
-                 * send registries + finish, then wait for Acknowledge Finish. */
+                /* Serverbound config packets we care about are id 0x03:
+                 * Login Acknowledged (first) and Acknowledge Finish (second).
+                 * Ignore anything else (client info, brand, known packs). */
+                if _id != 0x03 {
+                    continue;
+                }
                 if !config_sent {
+                    /* Login Acknowledged -> send registries + finish. */
                     for p in config_packets() {
                         if write_frame(&mut stream, &p).is_err() {
                             return;
@@ -224,7 +229,7 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                     }
                     config_sent = true;
                 } else {
-                    /* Acknowledge Finish Configuration -> play */
+                    /* Acknowledge Finish Configuration -> play. */
                     state = ConnState::Play;
                     for p in session.join_packets(motd, max_players) {
                         if write_frame(&mut stream, &p).is_err() {
@@ -244,7 +249,8 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                 }
             }
             ConnState::Play => {
-                /* keep-alive on any client packet */
+                /* keep-alive on any client packet, with a fresh id each time */
+                session.keep_alive_id = session.keep_alive_id.wrapping_add(1);
                 let ka = keep_alive(session.keep_alive_id);
                 let _ = write_frame(&mut stream, &ka);
             }
@@ -282,6 +288,9 @@ impl Server {
     /// Run the blocking accept loop until stop is set.
     pub fn run(&self) -> std::io::Result<()> {
         let listener = TcpListener::bind(&self.bind)?;
+        // Non-blocking so the stop flag is observed even while idle; without
+        // this, accept() blocks forever and bc_engine_stop() can't interrupt it.
+        listener.set_nonblocking(true)?;
         println!("[barracuda] listening on {}", self.bind);
         let cache = Arc::new(ChunkCache::new(self.chunk_cache));
         loop {

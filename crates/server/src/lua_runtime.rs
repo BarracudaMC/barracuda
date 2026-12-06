@@ -111,7 +111,8 @@ impl<'lua> Actor<'lua> {
         lua.set_hook(
             mlua::HookTriggers::new().every_nth_instruction(1000),
             move |_, _| {
-                let v = b2.get().wrapping_add(1);
+                // Hook fires every 1000 instructions, so count in the same unit.
+                let v = b2.get().wrapping_add(1000);
                 b2.set(v);
                 if v > limit {
                     return Err(mlua::Error::RuntimeError(

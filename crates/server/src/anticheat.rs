@@ -195,7 +195,8 @@ impl AcModel {
 
     /// Observe a sample. Returns Some(penalty) if a violation is confirmed.
     pub fn observe(&mut self, f: &Features) -> Option<Penalty> {
-        if let Some((i, score)) = self.classify_known(f) {
+        let known = self.classify_known(f);
+        if let Some((i, score)) = known {
             if score < self.novelty_threshold {
                 if let Some(sig) = self.signatures.get(i) {
                     return Some(Penalty::from_u8(sig.penalty));
@@ -203,7 +204,7 @@ impl AcModel {
             }
         }
         /* Novelty: distance to nearest known (or large if none) */
-        let nearest = self.classify_known(f).map(|(_, s)| s).unwrap_or(999.0);
+        let nearest = known.map(|(_, s)| s).unwrap_or(999.0);
         if nearest > self.novelty_threshold {
             self.novelty.push(f.as_slice());
             /* Learn when enough repeats of a similar pattern */

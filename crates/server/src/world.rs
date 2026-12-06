@@ -5,7 +5,7 @@
  * engine tick.
  */
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 
 /// Chunk position.
@@ -42,6 +42,9 @@ pub struct WorldHandle {
     lru: VecDeque<ChunkPos>,
     max_hot: usize,
     cold_writes: u64,
+    /// Positions dirtied since the last flush. Tracked out-of-band so a shared
+    /// `Arc<Chunk>` (handed to players) can't wedge the dirty flag on forever.
+    dirty: HashSet<ChunkPos>,
 }
 
 impl WorldHandle {
@@ -52,6 +55,7 @@ impl WorldHandle {
             lru: VecDeque::new(),
             max_hot: 4096,
             cold_writes: 0,
+            dirty: HashSet::new(),
         })
     }
 
@@ -68,19 +72,17 @@ impl WorldHandle {
             self.evict_one();
         }
         self.hot.insert(pos, data);
+        self.dirty.insert(pos);
         self.touch(pos);
     }
 
     /// Per-tick update: flush dirty chunks to cold tier (counter here; the
     /// real LMDB flush is performed by the storage backend).
     pub fn tick(&mut self) {
-        let dirty: Vec<ChunkPos> = self
-            .hot
-            .iter()
-            .filter(|(_, c)| c.dirty)
-            .map(|(p, _)| *p)
-            .collect();
-        for pos in dirty {
+        if self.dirty.is_empty() {
+            return;
+        }
+        for pos in self.dirty.drain() {
             self.cold_writes += 1;
             if let Some(chunk) = self.hot.get_mut(&pos) {
                 if let Some(c) = Arc::get_mut(chunk) {

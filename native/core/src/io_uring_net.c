@@ -249,13 +249,17 @@ size_t bc_batch_flush(bc_batch_t *batch, int fd, void *out_buf,
     return 0;
   size_t written = 0;
   uint8_t *out = out_buf;
-  for (size_t i = 0; i < batch->count; i++) {
+  size_t i;
+  for (i = 0; i < batch->count; i++) {
     if (written + batch->lens[i] > out_cap)
       break;
     memcpy(out + written, batch->packets[i], batch->lens[i]);
     written += batch->lens[i];
     free(batch->packets[i]);
   }
+  /* Free any packets that didn't fit (i..count) so they don't leak. */
+  for (; i < batch->count; i++)
+    free(batch->packets[i]);
   batch->count = 0;
   batch->total_bytes = 0;
   return written;
@@ -292,12 +296,9 @@ int bc_net_register_buffers(void *srv, void *buf, size_t len) {
   return -1; /* not supported without io_uring */
 }
 ssize_t bc_net_send_zc(void *clp, const void *buf, size_t len) {
-  /* Non-io_uring fallback: clp is a bc_net_client_t*; read fd via cast. */
+  /* Non-io_uring fallback: delegate to the normal blocking send path. */
   if (!clp)
     return -1;
-  int fd = *(int *)clp;
-  if (fd < 0)
-    return -1;
-  return send(fd, buf, len, MSG_DONTWAIT | MSG_NOSIGNAL);
+  return bc_net_send((bc_net_client_t *)clp, buf, len);
 }
 #endif

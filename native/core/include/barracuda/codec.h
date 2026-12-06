@@ -22,7 +22,7 @@ typedef struct bc_packet bc_packet_t;
 
 /* Create a packet over `buffer` (borrowed) or a new internal buffer when
  * `buffer` is NULL (capacity `cap`). */
-bc_packet_t *bc_packet_create(void *buffer, size_t cap);
+bc_packet_t *bc_packet_create(void *buffer, size_t cap, bc_allocator_t *alloc);
 void bc_packet_destroy(bc_packet_t *pkt);
 
 /* Write */

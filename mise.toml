@@ -10,6 +10,8 @@ cmake = "3.30.5"
 ninja = "1.12.1"
 # Java launcher (Temurin LTS).
 java = "temurin-17.0.13+11"
+# Web dashboard build (build-web).
+node = "20"
 # Python developer helpers (3.12+).
 python = "3.12"
 uv = "0.5.11"

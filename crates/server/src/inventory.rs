@@ -71,7 +71,8 @@ impl Inventory {
 
     /// Add items; returns leftover count.
     pub fn add(&mut self, id: u16, count: u8) -> u8 {
-        unsafe { bc_inventory_add(self.raw, id, count) as u8 }
+        let leftover = unsafe { bc_inventory_add(self.raw, id, count) };
+        leftover.clamp(0, 255) as u8
     }
 
     /// Count of a given item id.

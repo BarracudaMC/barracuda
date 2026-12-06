@@ -98,16 +98,6 @@ void bc_write_vec3(bc_packet_t *pkt, bc_vec3_t v) {
   pkt->len += 12;
 }
 
-/* Varint byte length for a value (1..5). */
-static inline size_t bc_varint_size(uint32_t v) {
-  size_t n = 1;
-  while (v >= 0x80) {
-    v >>= 7;
-    n++;
-  }
-  return n;
-}
-
 void bc_write_bytes(bc_packet_t *pkt, const void *data, size_t len) {
   /* Check capacity for the whole write (length prefix + payload) up front so a
    * failure never leaves a dangling length prefix with no payload. */

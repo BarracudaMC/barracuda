@@ -296,9 +296,11 @@ int bc_net_register_buffers(void *srv, void *buf, size_t len) {
   return -1; /* not supported without io_uring */
 }
 ssize_t bc_net_send_zc(void *clp, const void *buf, size_t len) {
-  /* Non-io_uring fallback: delegate to the normal blocking send path. */
-  if (!clp)
-    return -1;
-  return bc_net_send((bc_net_client_t *)clp, buf, len);
+  /* Non-io_uring fallback: zero-copy send is unsupported without io_uring.
+   * (bc_net_client_t is only defined under BC_HAVE_IO_URING.) */
+  (void)clp;
+  (void)buf;
+  (void)len;
+  return -1;
 }
 #endif

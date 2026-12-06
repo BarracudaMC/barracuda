@@ -8,9 +8,7 @@
   "packages": {
     "crates/server": {
       "release-type": "rust",
-      "package-name": "barracuda",
-      "changelog-path": "../../CHANGELOG.md",
-      "extra-files": ["../../.release-please-manifest.json"]
+      "package-name": "barracuda"
     }
   },
   "changelog-sections": [

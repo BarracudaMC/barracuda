@@ -92,7 +92,6 @@ format:
 # ---- security ------------------------------------------------------------
 # Dependency, secret, workflow and Unicode/anti-tamper gates.
 security:
-    cargo audit
     cargo deny check
     uv run --locked pip-audit
     gitleaks detect --no-banner --redact

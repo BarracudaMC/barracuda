@@ -4,7 +4,7 @@
 # (e.g. `rust:1.83-slim-bookworm@sha256:<digest>`).
 
 # ---- stage 1: build the Rust engine (links the C core via build.rs) ----
-FROM rust:1.83-slim-bookworm AS rust-build
+FROM rust:1.85-slim-bookworm AS rust-build
 WORKDIR /src
 RUN apt-get update && apt-get install -y --no-install-recommends \
         cmake ninja-build pkg-config libzstd-dev ca-certificates \

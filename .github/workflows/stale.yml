@@ -27,4 +27,4 @@ jobs:
           stale-issue-label: "stale"
           stale-pr-label: "stale"
           exempt-issue-labels: "security,roadmap,pinned"
-          exempt-pr-labels: "security,pinned"
+          exempt-pr-labels: "security,pinned,ai-approved,ai-changes-needed"

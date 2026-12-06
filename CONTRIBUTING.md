@@ -59,3 +59,15 @@ Put it in `scripts/barracuda_scripts/`, register a `bc-*` entry point in
 
 CI must pass (build, test, lint, security). Two approvals for security-sensitive
 changes (see `CODEOWNERS`). By contributing you agree your code is AGPL-3.0.
+
+### AI triage (advisory)
+
+Every PR is automatically scored by an AI reviewer (`.github/workflows/ai-triage.yml`,
+free via GitHub Models). It posts a verdict and a label:
+
+- `ai-approved` — worth merging, a maintainer will take a look.
+- `ai-changes-needed` — fix the listed items and push an update.
+- `ai-rejected` — out of scope or violates the hard rules; a maintainer explains.
+
+The AI is **advisory only** — a human maintainer always makes the final call.
+Everyone is welcome to contribute; the AI just helps triage the queue faster.

@@ -1,0 +1,90 @@
+name: AI contribution triage
+
+# Free AI review of new contributions using GitHub Models (no API key needed).
+# Posts a verdict (worth merging / needs work / not worth it) + a label.
+# This is advisory only — a human maintainer always makes the final call.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: "PR number to evaluate"
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ai-triage-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Evaluate contribution
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODEL: openai/gpt-4o-mini
+          PR: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          set -euo pipefail
+          meta=$(gh pr view "$PR" --json title,body,author,additions,deletions,changedFiles)
+          title=$(echo "$meta" | jq -r .title)
+          body=$(echo "$meta" | jq -r '.body // ""' | head -c 1500)
+          author=$(echo "$meta" | jq -r .author.login)
+          additions=$(echo "$meta" | jq -r .additions)
+          deletions=$(echo "$meta" | jq -r .deletions)
+          files=$(echo "$meta" | jq -r .changedFiles)
+          diff=$(gh pr diff "$PR" | head -c 12000)
+
+          prompt="You are the triage reviewer for Barracuda, a high-performance Minecraft server engine (Rust + C, Lua scripting, Java launcher, AGPL-3.0).
+          Hard rules: no panics/unwrap on network input or tick loop; no stubs (TODO/unimplemented); memory safety; English only; conventional commits.
+          Evaluate this contribution and decide if it is worth merging.
+          Respond with ONLY compact JSON: {\"verdict\":\"merge|needs-work|reject\",\"score\":0-100,\"summary\":\"one sentence\",\"reasons\":[\"...\"],\"checks\":[\"...\"]}.
+          PR title: $title
+          Author: $author (+$additions/-$deletions, $files files)
+          Description: $body
+          Diff:
+          \`\`\`
+          $diff
+          \`\`\`"
+
+          payload=$(jq -n --arg m "$MODEL" --arg p "$prompt" '{model:$m,messages:[{role:"user",content:$p}],temperature:0.2,max_tokens:600}')
+          resp=$(curl -sSf -X POST https://models.github.ai/inference/chat/completions \
+            -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/json" \
+            -d "$payload")
+          content=$(echo "$resp" | jq -r '.choices[0].message.content // empty')
+          if [ -z "$content" ]; then
+            echo "AI triage unavailable; skipping verdict."
+            gh pr comment "$PR" --body "<!-- ai-triage -->AI triage temporarily unavailable (model quota). A maintainer will review manually."
+            exit 0
+          fi
+
+          verdict=$(echo "$content" | jq -r '.verdict // "needs-work"' 2>/dev/null || echo needs-work)
+          score=$(echo "$content" | jq -r '.score // 0' 2>/dev/null || echo 0)
+          summary=$(echo "$content" | jq -r '.summary // ""' 2>/dev/null || true)
+          reasons=$(echo "$content" | jq -r '(.reasons // []) | map("- " + .) | join("\n")' 2>/dev/null || true)
+          checks=$(echo "$content" | jq -r '(.checks // []) | map("- [ ] " + .) | join("\n")' 2>/dev/null || true)
+
+          case "$verdict" in
+            merge) label="ai-approved" ;;
+            reject) label="ai-rejected" ;;
+            *) label="ai-changes-needed" ;;
+          esac
+          gh pr edit "$PR" --add-label "$label" 2>/dev/null || true
+
+          gh pr comment "$PR" --body "<!-- ai-triage -->
+          ## AI contribution triage
+          **Verdict:** \`$verdict\` · **Score:** $score/100
+          $summary
+
+          $( [ -n "$reasons" ] && echo "**Why**"$'\n'"$reasons" )
+          $( [ -n "$checks" ] && echo "**Suggested checks**"$'\n'"$checks" )
+
+          _Advisory only — a human maintainer makes the final decision. Model: \`$MODEL\`._"

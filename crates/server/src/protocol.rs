@@ -194,6 +194,9 @@ pub fn login_success(uuid: &[u8; 16], username: &str) -> Vec<u8> {
 /* ========================================================================
  * CONFIGURATION state (1.20.2+ / 1.21). Clientbound ids: registry_data=0x07,
  * finish_configuration=0x03. Serverbound acknowledge finish=0x03.
+ *
+ * Registry/codec layout follows the approach used by PumpkinMC and HyperionMC
+ * (referenced for the data-pack codec shape; not copied).
  * ======================================================================== */
 
 use crate::nbt::Value;
@@ -246,6 +249,15 @@ fn biome_nbt() -> Value {
     ])
 }
 
+/// NBT for the `minecraft:damage_type` generic entry.
+fn damage_type_nbt() -> Value {
+    Value::Compound(vec![
+        ("message_id".into(), Value::Int(0)),
+        ("scaling".into(), Value::String("never".into())),
+        ("exhaustion".into(), Value::Float(0.0)),
+    ])
+}
+
 /// Build a configuration Registry Data packet (clientbound 0x07).
 pub fn registry_data(registry_id: &str, entry_id: &str, data: &Value) -> Vec<u8> {
     let mut w = Writer::new();
@@ -259,7 +271,15 @@ pub fn registry_data(registry_id: &str, entry_id: &str, data: &Value) -> Vec<u8>
     w.buf
 }
 
-/// Packets to send during configuration: registries + finish.
+/// Update Tags (clientbound 0x0D) — empty (no tags).
+fn update_tags_empty() -> Vec<u8> {
+    let mut w = Writer::new();
+    w.write_varint(0x0D);
+    w.write_varint(0); /* no tag registries */
+    w.buf
+}
+
+/// Packets to send during configuration: registries + tags + finish.
 pub fn config_packets() -> Vec<Vec<u8>> {
     vec![
         registry_data(
@@ -268,6 +288,12 @@ pub fn config_packets() -> Vec<Vec<u8>> {
             &dimension_type_nbt(),
         ),
         registry_data("minecraft:biome", "minecraft:plains", &biome_nbt()),
+        registry_data(
+            "minecraft:damage_type",
+            "minecraft:generic",
+            &damage_type_nbt(),
+        ),
+        update_tags_empty(),
         finish_configuration(),
     ]
 }
@@ -279,10 +305,21 @@ pub fn finish_configuration() -> Vec<u8> {
     w.buf
 }
 
-/// The dimension codec NBT embedded in Join Game (empty compound is valid when
-/// registries were already sent during configuration).
+/// The full dimension codec NBT embedded in Join Game: dimension_type + biome
+/// registries as lists (self-contained; matches the data-pack codec format).
 pub fn dimension_codec_nbt() -> Vec<u8> {
-    crate::nbt::encode(&Value::Compound(Vec::new()))
+    let codec = Value::Compound(vec![
+        (
+            "minecraft:dimension_type".into(),
+            Value::List(vec![dimension_type_nbt()]),
+        ),
+        ("minecraft:biome".into(), Value::List(vec![biome_nbt()])),
+        (
+            "minecraft:damage_type".into(),
+            Value::List(vec![damage_type_nbt()]),
+        ),
+    ]);
+    crate::nbt::encode(&codec)
 }
 
 /// Build a login disconnect packet (id 0x00) with a reason.
@@ -523,11 +560,11 @@ mod tests {
     #[test]
     fn config_packets_have_ids() {
         let pkts = config_packets();
-        assert_eq!(pkts.len(), 3);
+        assert_eq!(pkts.len(), 5);
         let mut r0 = Reader::new(&pkts[0]);
         assert_eq!(r0.read_varint(), Some(0x07)); /* registry data */
-        let mut r2 = Reader::new(&pkts[2]);
-        assert_eq!(r2.read_varint(), Some(0x03)); /* finish configuration */
+        let mut r4 = Reader::new(&pkts[4]);
+        assert_eq!(r4.read_varint(), Some(0x03)); /* finish configuration */
     }
 
     #[test]

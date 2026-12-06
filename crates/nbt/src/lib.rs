@@ -10,9 +10,11 @@
 
 //! Barracuda NBT (Named Binary Tag) reader/writer.
 //!
-//! A small, total implementation of the subset of NBT the engine needs for chunk
-//! and entity payloads. Decoding is depth-bounded and never panics on malformed
-//! input — hostile data yields [`NbtError`].
+//! A small, total implementation of the full NBT tag set the engine needs for
+//! registry, chunk and entity payloads. Decoding is depth-bounded and never
+//! panics on malformed input — hostile data yields [`NbtError`].
+//!
+//! Wire format matches the Minecraft network NBT (root compound, empty name).
 
 /// Maximum nesting depth accepted while decoding (defends against stack exhaustion).
 pub const MAX_DEPTH: u32 = 64;
@@ -30,7 +32,7 @@ pub enum NbtError {
     UnknownTag(u8),
 }
 
-/// A decoded NBT value (subset).
+/// A decoded NBT value (full tag set).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     /// Signed byte.
@@ -45,12 +47,16 @@ pub enum Value {
     Float(f32),
     /// 64-bit float.
     Double(f64),
+    /// Byte array.
+    ByteArray(Vec<u8>),
     /// UTF-8 string.
     String(String),
-    /// Heterogeneous list of ints.
-    IntList(Vec<i32>),
-    /// Named compound.
+    /// Heterogeneous list of any tag type.
+    List(Vec<Value>),
+    /// Compound (ordered key/value).
     Compound(Vec<(String, Value)>),
+    /// Array of longs (chunk light masks).
+    LongArray(Vec<i64>),
 }
 
 impl Value {
@@ -62,6 +68,33 @@ impl Value {
             _ => None,
         }
     }
+
+    /// The NBT tag type byte for this value.
+    fn tag(&self) -> u8 {
+        match self {
+            Self::Byte(_) => 1,
+            Self::Short(_) => 2,
+            Self::Int(_) => 3,
+            Self::Long(_) => 4,
+            Self::Float(_) => 5,
+            Self::Double(_) => 6,
+            Self::ByteArray(_) => 7,
+            Self::String(_) => 8,
+            Self::List(_) => 9,
+            Self::Compound(_) => 10,
+            Self::LongArray(_) => 11,
+        }
+    }
+}
+
+/// Helper to build a compound from key/value pairs.
+pub fn compound(entries: Vec<(&str, Value)>) -> Value {
+    Value::Compound(
+        entries
+            .into_iter()
+            .map(|(k, v)| (k.to_string(), v))
+            .collect(),
+    )
 }
 
 struct Cursor<'a> {
@@ -140,6 +173,13 @@ impl<'a> Cursor<'a> {
             4 => Ok(Value::Long(self.i64()?)),
             5 => Ok(Value::Float(self.f32()?)),
             6 => Ok(Value::Double(self.f64()?)),
+            7 => {
+                let len = self.i32()?;
+                if len < 0 {
+                    return Err(NbtError::InvalidLength(len));
+                }
+                Ok(Value::ByteArray(self.take(len as usize)?.to_vec()))
+            }
             8 => Ok(Value::String(self.string()?)),
             9 => {
                 let elem = self.u8()?;
@@ -151,12 +191,7 @@ impl<'a> Cursor<'a> {
                 for _ in 0..len {
                     items.push(self.payload(elem, depth + 1)?);
                 }
-                Ok(Value::IntList(
-                    items
-                        .into_iter()
-                        .map(|v| if let Value::Int(i) = v { i } else { 0 })
-                        .collect(),
-                ))
+                Ok(Value::List(items))
             }
             10 => {
                 let mut entries = Vec::new();
@@ -170,6 +205,17 @@ impl<'a> Cursor<'a> {
                     entries.push((name, value));
                 }
                 Ok(Value::Compound(entries))
+            }
+            11 => {
+                let len = self.i32()?;
+                if len < 0 {
+                    return Err(NbtError::InvalidLength(len));
+                }
+                let mut items = Vec::with_capacity(len as usize);
+                for _ in 0..len {
+                    items.push(self.i64()?);
+                }
+                Ok(Value::LongArray(items))
             }
             other => Err(NbtError::UnknownTag(other)),
         }
@@ -191,7 +237,7 @@ pub fn decode(buf: &[u8]) -> Result<Value, NbtError> {
     c.payload(10, 0)
 }
 
-/// Encode a value as a root compound (big-endian, no root name).
+/// Encode a value as a root compound (big-endian, empty root name).
 #[must_use]
 pub fn encode(value: &Value) -> Vec<u8> {
     let mut out = Vec::new();
@@ -209,35 +255,36 @@ fn write_payload(out: &mut Vec<u8>, value: &Value) {
         Value::Long(v) => out.extend_from_slice(&v.to_be_bytes()),
         Value::Float(v) => out.extend_from_slice(&v.to_bits().to_be_bytes()),
         Value::Double(v) => out.extend_from_slice(&v.to_bits().to_be_bytes()),
+        Value::ByteArray(items) => {
+            out.extend_from_slice(&(items.len() as i32).to_be_bytes());
+            out.extend_from_slice(items);
+        }
         Value::String(s) => {
             let len = s.len().min(i32::MAX as usize) as u16;
             out.extend_from_slice(&len.to_be_bytes());
             out.extend_from_slice(s.as_bytes());
         }
-        Value::IntList(items) => {
-            out.push(3); // int element type
+        Value::List(items) => {
+            let elem = items.first().map_or(0, Value::tag);
+            out.push(elem);
             out.extend_from_slice(&(items.len() as i32).to_be_bytes());
-            for i in items {
-                out.extend_from_slice(&i.to_be_bytes());
+            for v in items {
+                write_payload(out, v);
             }
         }
         Value::Compound(entries) => {
             for (k, v) in entries {
-                out.push(match v {
-                    Value::Byte(_) => 1,
-                    Value::Short(_) => 2,
-                    Value::Int(_) => 3,
-                    Value::Long(_) => 4,
-                    Value::Float(_) => 5,
-                    Value::Double(_) => 6,
-                    Value::String(_) => 8,
-                    Value::IntList(_) => 9,
-                    Value::Compound(_) => 10,
-                });
+                out.push(v.tag());
                 write_string(out, k);
                 write_payload(out, v);
             }
             out.push(0); // end
+        }
+        Value::LongArray(items) => {
+            out.extend_from_slice(&(items.len() as i32).to_be_bytes());
+            for i in items {
+                out.extend_from_slice(&i.to_be_bytes());
+            }
         }
     }
 }
@@ -254,18 +301,32 @@ mod tests {
 
     #[test]
     fn roundtrip_compound() {
-        let v = Value::Compound(vec![
-            ("name".into(), Value::String("barracuda".into())),
-            ("x".into(), Value::Int(42)),
-            (
-                "nested".into(),
-                Value::Compound(vec![("y".into(), Value::Long(7))]),
-            ),
+        let v = compound(vec![
+            ("name", Value::String("barracuda".into())),
+            ("x", Value::Int(42)),
+            ("nested", compound(vec![("y", Value::Long(7))])),
         ]);
         let enc = encode(&v);
         let dec = decode(&enc).unwrap_or(Value::Int(-1));
         assert_eq!(dec.get("name"), Some(&Value::String("barracuda".into())));
         assert_eq!(dec.get("x"), Some(&Value::Int(42)));
+    }
+
+    #[test]
+    fn roundtrip_list_and_arrays() {
+        let v = compound(vec![
+            (
+                "list",
+                Value::List(vec![compound(vec![("a", Value::Int(1))])]),
+            ),
+            ("bytes", Value::ByteArray(vec![1, 2, 3])),
+            ("longs", Value::LongArray(vec![0, -1])),
+        ]);
+        let enc = encode(&v);
+        let dec = decode(&enc).unwrap_or(Value::Int(-1));
+        assert!(matches!(dec.get("list"), Some(Value::List(_))));
+        assert_eq!(dec.get("bytes"), Some(&Value::ByteArray(vec![1, 2, 3])));
+        assert_eq!(dec.get("longs"), Some(&Value::LongArray(vec![0, -1])));
     }
 
     #[test]

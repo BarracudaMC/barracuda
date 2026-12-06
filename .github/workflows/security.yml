@@ -75,5 +75,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with:
-          languages: java, javascript
+          # JS/TS needs no build; Java/C++ are covered by the Code Quality
+          # CodeQL workflow (which builds them) to avoid a second heavy build.
+          languages: javascript
       - uses: github/codeql-action/analyze@v3

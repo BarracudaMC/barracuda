@@ -37,7 +37,7 @@ pub fn simulate(n: usize, ticks: u32) -> LoadResult {
         let z = ((i / 64) % 64) as f32;
         reg.spawn_player(id, format!("p{}", i), x, 64.0, z);
         grid.insert(i as u32, x, 64.0, z);
-        sessions.push(PlaySession::new(i as i32));
+        sessions.push(PlaySession::new(i as i32, 0));
     }
 
     /* Measure tick cost (real packet building per player). */

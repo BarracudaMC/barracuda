@@ -40,6 +40,8 @@ pub mod engine;
 pub mod entity;
 /// Typed event system (hundreds of events).
 pub mod events;
+/// Multi-gamemode network (one instance, many modes).
+pub mod gamemode;
 /// Inventory binding.
 pub mod inventory;
 /// Load harness (N-player simulation).
@@ -114,6 +116,16 @@ pub struct EngineConfig {
     pub chunk_cache: usize,
     /// Soft entity budget (players + mobs).
     pub entity_budget: usize,
+    /// Network: compression threshold in bytes (0 = disabled). Frames >= this
+    /// are zlib-compressed on the wire to cut bandwidth.
+    pub compression_threshold: u32,
+    /// Network: coalesce small packets into a single flush (lower overhead).
+    pub batch_packets: bool,
+    /// Multi-gamemode network: one instance hosts many modes with distinct
+    /// mechanics (survival, creative, pvp, ...). Toggle in config.
+    pub gamemodes_enabled: bool,
+    /// Default gamemode name assigned on join when multi-mode is enabled.
+    pub gamemode_default: String,
 }
 
 impl Default for EngineConfig {
@@ -129,6 +141,10 @@ impl Default for EngineConfig {
             view_distance: 10,
             chunk_cache: 4096,
             entity_budget: 8000,
+            compression_threshold: 0,
+            batch_packets: true,
+            gamemodes_enabled: false,
+            gamemode_default: "survival".into(),
         }
     }
 }
@@ -204,6 +220,20 @@ pub fn engine_config_from_path(path: &str) -> EngineConfig {
                     if let Ok(n) = v.parse() {
                         cfg.entity_budget = n;
                     }
+                }
+                "compression_threshold" => {
+                    if let Ok(n) = v.parse() {
+                        cfg.compression_threshold = n;
+                    }
+                }
+                "batch_packets" => {
+                    cfg.batch_packets = v == "true";
+                }
+                "gamemodes_enabled" => {
+                    cfg.gamemodes_enabled = v == "true";
+                }
+                "gamemode_default" => {
+                    cfg.gamemode_default = v.to_string();
                 }
                 _ => {}
             }

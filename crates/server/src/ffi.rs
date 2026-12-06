@@ -57,7 +57,13 @@ pub unsafe extern "C" fn bc_engine_start(config_path: *const c_char) -> std::os:
         config.max_players,
         config.chunk_cache,
         stop2,
-    );
+    )
+    .with_compression(config.compression_threshold);
+    let server = if config.gamemodes_enabled {
+        server.with_gamemodes(&config.gamemode_default)
+    } else {
+        server
+    };
     /* Run server; a background thread flips stop on bc_engine_stop. */
     let stop_thread = thread::spawn(move || {
         while !STOP.load(Ordering::SeqCst) {

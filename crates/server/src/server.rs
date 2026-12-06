@@ -7,6 +7,7 @@
 
 #![allow(missing_docs)]
 
+use crate::gamemode::GamemodeManager;
 use crate::protocol::{
     chunk_data, config_packets, keep_alive, login_success, parse_handshake, status_response,
     ConnState, PlaySession, Reader, Writer,
@@ -119,7 +120,9 @@ impl ChunkCache {
 }
 
 /// Read a length-prefixed packet frame (varint length + payload). Bounds-checked.
-fn read_frame(stream: &mut TcpStream) -> Option<Vec<u8>> {
+/// When `compression` is set, the payload is `[varint uncompressed_len][data]`
+/// (uncompressed_len == 0 means data is raw).
+fn read_frame(stream: &mut TcpStream, compression: u32) -> Option<Vec<u8>> {
     let mut len_buf = [0u8; 5];
     let mut len = 0usize;
     let mut n = 0;
@@ -141,28 +144,62 @@ fn read_frame(stream: &mut TcpStream) -> Option<Vec<u8>> {
     }
     let mut payload = vec![0u8; len];
     stream.read_exact(&mut payload).ok()?;
-    Some(payload)
+    if compression == 0 {
+        return Some(payload);
+    }
+    /* Compressed frame: leading varint = uncompressed length (0 = raw). */
+    let mut r = Reader::new(&payload);
+    let raw_len = r.read_varint()?;
+    if raw_len == 0 {
+        return Some(payload.get(r.position()..)?.to_vec());
+    }
+    let compressed = payload.get(r.position()..)?;
+    let mut out = Vec::with_capacity(raw_len as usize);
+    flate2::read::ZlibDecoder::new(compressed)
+        .read_to_end(&mut out)
+        .ok()?;
+    Some(out)
 }
 
-/// Write a length-prefixed packet frame.
-fn write_frame(stream: &mut TcpStream, payload: &[u8]) -> std::io::Result<()> {
+/// Write a length-prefixed packet frame, compressing when beneficial.
+fn write_frame(stream: &mut TcpStream, payload: &[u8], compression: u32) -> std::io::Result<()> {
+    let body: Vec<u8> = if compression > 0 && payload.len() >= compression as usize {
+        use std::io::Write as _;
+        let mut enc = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        enc.write_all(payload)?;
+        let compressed = enc.finish()?;
+        let mut w = Writer::new();
+        w.write_varint(payload.len() as u32); /* uncompressed length */
+        w.write_bytes(&compressed);
+        w.buf
+    } else {
+        payload.to_vec()
+    };
     let mut w = Writer::new();
-    w.write_varint(payload.len() as u32);
+    w.write_varint(body.len() as u32);
     stream.write_all(&w.buf)?;
-    stream.write_all(payload)?;
+    stream.write_all(&body)?;
     stream.flush()
 }
 
 /// Handle one connection through the full state machine.
-fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &ChunkCache) {
+fn handle_conn(
+    mut stream: TcpStream,
+    motd: &str,
+    max_players: u32,
+    cache: &ChunkCache,
+    compression: u32,
+    modes: &GamemodeManager,
+) {
     let _ = stream.set_nodelay(true);
     let mut state = ConnState::Handshake;
-    let mut session = PlaySession::new(0);
+    let mut session = PlaySession::new(0, modes.default_mode().id);
     let mut entity_counter = 0i32;
     let mut config_sent = false;
+    let mut compression_enabled = 0u32;
 
     loop {
-        let frame = match read_frame(&mut stream) {
+        let frame = match read_frame(&mut stream, compression_enabled) {
             Some(f) => f,
             None => return, /* client closed */
         };
@@ -182,11 +219,11 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
             }
             ConnState::Status => {
                 let resp = status_response(motd, max_players, 1, 763);
-                if write_frame(&mut stream, &resp).is_err() {
+                if write_frame(&mut stream, &resp, 0).is_err() {
                     return;
                 }
                 /* status ping then close */
-                let _ = read_frame(&mut stream);
+                let _ = read_frame(&mut stream, 0);
                 return;
             }
             ConnState::Login => {
@@ -204,13 +241,22 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                 };
                 uuid[..8].copy_from_slice(&h.to_be_bytes());
                 uuid[8..].copy_from_slice(&(h.rotate_left(32)).to_be_bytes());
+                /* Enable compression first (client then compresses its frames). */
+                if compression > 0 {
+                    let sc = crate::protocol::set_compression(compression);
+                    if write_frame(&mut stream, &sc, 0).is_err() {
+                        return;
+                    }
+                    compression_enabled = compression;
+                }
                 let ls = login_success(&uuid, &username);
-                if write_frame(&mut stream, &ls).is_err() {
+                if write_frame(&mut stream, &ls, compression_enabled).is_err() {
                     return;
                 }
                 /* login success -> configuration (client acks, then config) */
                 entity_counter += 1;
-                session = PlaySession::new(entity_counter);
+                let gm = modes.default_mode().id;
+                session = PlaySession::new(entity_counter, gm);
                 state = ConnState::Config;
             }
             ConnState::Config => {
@@ -223,7 +269,7 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                 if !config_sent {
                     /* Login Acknowledged -> send registries + finish. */
                     for p in config_packets() {
-                        if write_frame(&mut stream, &p).is_err() {
+                        if write_frame(&mut stream, &p, compression_enabled).is_err() {
                             return;
                         }
                     }
@@ -232,7 +278,7 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                     /* Acknowledge Finish Configuration -> play. */
                     state = ConnState::Play;
                     for p in session.join_packets(motd, max_players) {
-                        if write_frame(&mut stream, &p).is_err() {
+                        if write_frame(&mut stream, &p, compression_enabled).is_err() {
                             return;
                         }
                     }
@@ -240,7 +286,7 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                         for cx in -1..=1 {
                             let blob = cache.get_or_build(cx, cz);
                             let cd = chunk_data(cx, cz, &blob);
-                            if write_frame(&mut stream, &cd).is_err() {
+                            if write_frame(&mut stream, &cd, compression_enabled).is_err() {
                                 return;
                             }
                             session.chunks_sent += 1;
@@ -252,7 +298,7 @@ fn handle_conn(mut stream: TcpStream, motd: &str, max_players: u32, cache: &Chun
                 /* keep-alive on any client packet, with a fresh id each time */
                 session.keep_alive_id = session.keep_alive_id.wrapping_add(1);
                 let ka = keep_alive(session.keep_alive_id);
-                let _ = write_frame(&mut stream, &ka);
+                let _ = write_frame(&mut stream, &ka, compression_enabled);
             }
         }
     }
@@ -265,6 +311,8 @@ pub struct Server {
     max_players: u32,
     chunk_cache: usize,
     stop: Arc<AtomicBool>,
+    compression: u32,
+    modes: GamemodeManager,
 }
 
 impl Server {
@@ -282,7 +330,21 @@ impl Server {
             max_players,
             chunk_cache,
             stop,
+            compression: 0,
+            modes: GamemodeManager::with_defaults(),
         }
+    }
+
+    /// Enable packet compression (frames >= N bytes). 0 disables.
+    pub fn with_compression(mut self, threshold: u32) -> Self {
+        self.compression = threshold;
+        self
+    }
+
+    /// Enable the multi-gamemode network with a default mode name.
+    pub fn with_gamemodes(mut self, default_mode: &str) -> Self {
+        self.modes.set_default(default_mode);
+        self
     }
 
     /// Run the blocking accept loop until stop is set.
@@ -302,7 +364,11 @@ impl Server {
                     let motd = self.motd.clone();
                     let max = self.max_players;
                     let cache = Arc::clone(&cache);
-                    thread::spawn(move || handle_conn(stream, &motd, max, &cache));
+                    let compression = self.compression;
+                    let modes = self.modes.clone();
+                    thread::spawn(move || {
+                        handle_conn(stream, &motd, max, &cache, compression, &modes)
+                    });
                 }
                 Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                     thread::sleep(std::time::Duration::from_millis(10));

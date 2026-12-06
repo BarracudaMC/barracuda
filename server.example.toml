@@ -36,3 +36,10 @@ io_uring = true
 tcp_nodelay = true
 send_buffer_kb = 256
 recv_buffer_kb = 256
+compression_threshold = 256   # zlib-compress frames >= N bytes (0 = off) — low bandwidth
+batch_packets = true          # coalesce small packets per flush
+
+# Multi-gamemode network: one instance, many modes with distinct mechanics.
+# Players get `gamemode_default` on join; switch with /mode <name>.
+gamemodes_enabled = false
+gamemode_default = "survival"   # survival | creative | adventure | pvp | skyblock

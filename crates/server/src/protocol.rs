@@ -46,6 +46,11 @@ impl<'a> Reader<'a> {
         self.buf.len().saturating_sub(self.pos)
     }
 
+    /// Current read offset.
+    pub fn position(&self) -> usize {
+        self.pos
+    }
+
     pub fn read_u8(&mut self) -> Option<u8> {
         if self.pos >= self.buf.len() {
             return None;
@@ -322,6 +327,14 @@ pub fn dimension_codec_nbt() -> Vec<u8> {
     crate::nbt::encode(&codec)
 }
 
+/// Set Compression (login clientbound 0x03). `threshold` = compress frames >= N.
+pub fn set_compression(threshold: u32) -> Vec<u8> {
+    let mut w = Writer::new();
+    w.write_varint(0x03);
+    w.write_varint(threshold);
+    w.buf
+}
+
 /// Build a login disconnect packet (id 0x00) with a reason.
 pub fn login_disconnect(reason: &str) -> Vec<u8> {
     let mut w = Writer::new();
@@ -344,13 +357,13 @@ pub fn next_state(next: u8) -> ConnState {
  * ======================================================================== */
 
 /// Join Game (clientbound id 0x2B). Minimal 1.21 fields.
-pub fn join_game(entity_id: i32, motd: &str, max_players: u32) -> Vec<u8> {
+pub fn join_game(entity_id: i32, gamemode_id: u32, motd: &str, max_players: u32) -> Vec<u8> {
     let mut w = Writer::new();
     w.write_varint(0x2B);
     w.write_varint(entity_id as u32);
     w.write_varint(0); /* is_hardcore */
-    w.write_varint(0); /* gamemode survival */
-    w.write_varint(0); /* previous gamemode */
+    w.write_varint(gamemode_id); /* gamemode */
+    w.write_varint(gamemode_id); /* previous gamemode */
     w.write_varint(1); /* world_names count */
     w.write_string("overworld");
     /* dimension_codec (NBT compound) */
@@ -451,6 +464,7 @@ pub fn set_entity_data(entity_id: u32) -> Vec<u8> {
 #[derive(Debug, Clone)]
 pub struct PlaySession {
     pub entity_id: i32,
+    pub gamemode_id: u32,
     pub x: f64,
     pub y: f64,
     pub z: f64,
@@ -463,9 +477,10 @@ pub struct PlaySession {
 
 impl PlaySession {
     /// Create a play session at spawn.
-    pub fn new(entity_id: i32) -> Self {
+    pub fn new(entity_id: i32, gamemode_id: u32) -> Self {
         Self {
             entity_id,
+            gamemode_id,
             x: 0.0,
             y: 64.0,
             z: 0.0,
@@ -480,7 +495,7 @@ impl PlaySession {
     /// Packets to send on join (join_game + position + keep_alive).
     pub fn join_packets(&self, motd: &str, max_players: u32) -> Vec<Vec<u8>> {
         vec![
-            join_game(self.entity_id, motd, max_players),
+            join_game(self.entity_id, self.gamemode_id, motd, max_players),
             player_position_and_look(
                 self.x,
                 self.y,
@@ -536,7 +551,7 @@ mod tests {
 
     #[test]
     fn join_game_builds() {
-        let jg = join_game(1, "Barracuda", 5000);
+        let jg = join_game(1, 0, "Barracuda", 5000);
         assert!(jg.len() > 20);
         let mut r = Reader::new(&jg);
         assert_eq!(r.read_varint(), Some(0x2B));
@@ -544,7 +559,7 @@ mod tests {
 
     #[test]
     fn play_session_join_packets() {
-        let s = PlaySession::new(1);
+        let s = PlaySession::new(1, 0);
         let pkts = s.join_packets("Barracuda", 100);
         assert_eq!(pkts.len(), 3);
         assert_eq!(pkts[2].len(), 9); /* keep_alive: id + i64 */

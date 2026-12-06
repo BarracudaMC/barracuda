@@ -108,7 +108,7 @@ impl Chat {
 
 // Built-in commands.
 fn cmd_help(_args: &[String]) -> String {
-    "commands: help, stop, save, reload, tps, list".into()
+    "commands: help, stop, save, reload, tps, list, mode".into()
 }
 fn cmd_tps(_args: &[String]) -> String {
     "TPS: 20.0".into()
@@ -125,6 +125,18 @@ fn cmd_save(_args: &[String]) -> String {
 fn cmd_reload(_args: &[String]) -> String {
     "reloaded".into()
 }
+fn cmd_mode(args: &[String]) -> String {
+    if args.is_empty() {
+        return "usage: /mode <survival|creative|adventure|pvp|skyblock>".into();
+    }
+    let name = args[0].as_str();
+    let valid = ["survival", "creative", "adventure", "pvp", "skyblock"];
+    if valid.contains(&name) {
+        format!("gamemode set to {}", name)
+    } else {
+        format!("unknown gamemode: {}", name)
+    }
+}
 
 /// Register the built-in commands into a registry.
 pub fn register_builtins(reg: &mut CommandRegistry) {
@@ -134,6 +146,7 @@ pub fn register_builtins(reg: &mut CommandRegistry) {
     reg.register("stop", cmd_stop, &[]);
     reg.register("save", cmd_save, &[]);
     reg.register("reload", cmd_reload, &[]);
+    reg.register("mode", cmd_mode, &[]);
 }
 
 #[cfg(test)]
@@ -146,7 +159,7 @@ mod tests {
         register_builtins(&mut r);
         assert_eq!(
             r.dispatch("/help"),
-            "commands: help, stop, save, reload, tps, list"
+            "commands: help, stop, save, reload, tps, list, mode"
         );
         assert_eq!(r.dispatch("tps"), "TPS: 20.0");
         assert!(r.dispatch("nope").contains("Unknown"));

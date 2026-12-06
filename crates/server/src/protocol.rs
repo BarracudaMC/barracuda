@@ -192,10 +192,10 @@ pub fn next_state(next: u8) -> ConnState {
  * PLAY state packets (post-login). All builders return length-prefixed frames.
  * ======================================================================== */
 
-/// Join Game (clientbound id 0x26). Minimal 1.21 fields.
+/// Join Game (clientbound id 0x2B). Minimal 1.21 fields.
 pub fn join_game(entity_id: i32, motd: &str, max_players: u32) -> Vec<u8> {
     let mut w = Writer::new();
-    w.write_varint(0x26);
+    w.write_varint(0x2B);
     w.write_varint(entity_id as u32);
     w.write_varint(0); /* is_hardcore */
     w.write_varint(0); /* gamemode survival */
@@ -372,7 +372,7 @@ mod tests {
         let jg = join_game(1, "Barracuda", 5000);
         assert!(jg.len() > 20);
         let mut r = Reader::new(&jg);
-        assert_eq!(r.read_varint(), Some(0x26));
+        assert_eq!(r.read_varint(), Some(0x2B));
     }
 
     #[test]

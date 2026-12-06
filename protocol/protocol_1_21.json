@@ -7,7 +7,7 @@
   "version": "1.21",
   "packets": {
     "clientbound": {
-      "JoinGame": { "id": 0x26, "fields": [["entity_id","i32"],["is_hardcore","bool"],["gamemode","i32"],["previous_gamemode","i32"],["world_names","array<string>"],["dimension_codec","nbt"],["world_name","string"],["hashed_seed","i64"],["max_players","varint"],["view_distance","varint"],["simulation_distance","varint"],["reduced_debug_info","bool"],["enable_respawn_screen","bool"],["is_debug","bool"],["is_flat","bool"],["death_location","opt<block_pos>"],["portal_cooldown","varint"]]},
+      "JoinGame": { "id": 0x2B, "fields": [["entity_id","i32"],["is_hardcore","bool"],["gamemode","i32"],["previous_gamemode","i32"],["world_names","array<string>"],["dimension_codec","nbt"],["world_name","string"],["hashed_seed","i64"],["max_players","varint"],["view_distance","varint"],["simulation_distance","varint"],["reduced_debug_info","bool"],["enable_respawn_screen","bool"],["is_debug","bool"],["is_flat","bool"],["death_location","opt<block_pos>"],["portal_cooldown","varint"]]},
       "PlayerPositionAndLook": { "id": 0x37, "fields": [["x","f64"],["y","f64"],["z","f64"],["yaw","f32"],["pitch","f32"],["flags","u8"],["teleport_id","varint"],["dismount_vehicle","bool"]]},
       "ChatMessage": { "id": 0x0F, "fields": [["json","nbt"],["position","u8"],["sender","opt<uuid>"],["target","opt<uuid>"]]},
       "SetEntityData": { "id": 0x4E, "fields": [["entity_id","varint"],["metadata","nbt"]]},

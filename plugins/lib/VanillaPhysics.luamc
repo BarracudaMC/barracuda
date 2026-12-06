@@ -47,7 +47,7 @@ local function on_player_interact_block(event)
     end
 end
 
-local function on_craft(event)
+local function on_player_craft(event)
     if event.cancel then return end
     for _, r in ipairs(RECIPES) do
         if r.result == event.result.id then
@@ -63,7 +63,7 @@ function VanillaPhysics.enable()
     Barracuda.on("block.break", on_block_break)
     Barracuda.on("block.place", on_block_place)
     Barracuda.on("player.interact_block", on_player_interact_block)
-    Barracuda.on("player.craft", on_craft)
+    Barracuda.on("player.craft", on_player_craft)
     Barracuda.log("info", "VanillaPhysics enabled")
 end
 

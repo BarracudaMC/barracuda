@@ -58,10 +58,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
-        with:
-          install: true
-          cache: true
+      - name: Install zizmor (free CLI)
+        run: |
+          curl -sSfL https://github.com/woodruffw/zizmor/releases/download/v1.0.0/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C /usr/local/bin --strip-components=1 zizmor
+          zizmor --version
       - run: zizmor .
 
   codeql:

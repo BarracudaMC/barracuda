@@ -1,0 +1,9 @@
+# zizmor configuration — GitHub Actions static analysis.
+# Docs: https://docs.zizmor.sh/configuration/
+rules:
+  # Actions are pinned to major tags for readability; Renovate
+  # (helpers:pinGitHubActionDigests) upgrades them to SHA digests over time.
+  unpinned-uses:
+    config:
+      policies:
+        "*": any

@@ -9,13 +9,10 @@ version = 2
 # Project is AGPL-3.0; allow the AGPL family plus common permissive licenses
 # pulled in transitively.
 allow = [
-    "AGPL-3.0",
     "AGPL-3.0-only",
     "AGPL-3.0-or-later",
-    "GPL-3.0",
     "GPL-3.0-only",
     "GPL-3.0-or-later",
-    "LGPL-3.0",
     "LGPL-3.0-only",
     "LGPL-3.0-or-later",
     "MIT",

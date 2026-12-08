@@ -122,6 +122,7 @@ impl ChunkCache {
 /// Read a length-prefixed packet frame (varint length + payload). Bounds-checked.
 /// When `compression` is set, the payload is `[varint uncompressed_len][data]`
 /// (uncompressed_len == 0 means data is raw).
+#[allow(dead_code)]
 fn read_frame(stream: &mut TcpStream, compression: u32) -> Option<Vec<u8>> {
     let mut len_buf = [0u8; 5];
     let mut len = 0usize;
@@ -162,6 +163,7 @@ fn read_frame(stream: &mut TcpStream, compression: u32) -> Option<Vec<u8>> {
 }
 
 /// Write a length-prefixed packet frame, compressing when beneficial.
+#[allow(dead_code)]
 fn write_frame(stream: &mut TcpStream, payload: &[u8], compression: u32) -> std::io::Result<()> {
     let body: Vec<u8> = if compression > 0 && payload.len() >= compression as usize {
         use std::io::Write as _;
@@ -347,42 +349,66 @@ impl Server {
         self
     }
 
-    /// Run the blocking accept loop until stop is set.
+    /// Run the async accept loop until stop is set (tokio runtime, one task
+    /// per connection). Blocks the calling thread until shutdown.
     pub fn run(&self) -> std::io::Result<()> {
-        let listener = TcpListener::bind(&self.bind)?;
-        // Non-blocking so the stop flag is observed even while idle; without
-        // this, accept() blocks forever and bc_engine_stop() can't interrupt it.
-        listener.set_nonblocking(true)?;
-        println!("[barracuda] listening on {}", self.bind);
-        let cache = Arc::new(ChunkCache::new(self.chunk_cache));
-        loop {
-            if self.stop.load(Ordering::SeqCst) {
-                break;
-            }
-            match listener.accept() {
-                Ok((stream, _addr)) => {
-                    let motd = self.motd.clone();
-                    let max = self.max_players;
-                    let cache = Arc::clone(&cache);
-                    let compression = self.compression;
-                    let modes = self.modes.clone();
-                    thread::spawn(move || {
-                        handle_conn(stream, &motd, max, &cache, compression, &modes)
-                    });
-                }
-                Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
-                    thread::sleep(std::time::Duration::from_millis(10));
-                }
-                Err(_) => break,
-            }
-        }
-        Ok(())
+        let rt = tokio::runtime::Builder::new_multi_thread()
+            .worker_threads(self.worker_threads())
+            .enable_all()
+            .build()?;
+        rt.block_on(async move {
+            let listener = tokio::net::TcpListener::bind(&self.bind).await?;
+            println!("[barracuda] listening on {}", self.bind);
+            let cache = Arc::new(ChunkCache::new(self.chunk_cache));
+            let modes = Arc::new(self.modes.clone());
+            let stop = Arc::clone(&self.stop);
+            crate::net::serve(
+                listener,
+                self.motd.clone(),
+                self.max_players,
+                cache,
+                self.compression,
+                modes,
+                stop,
+            )
+            .await
+        })
+    }
+
+    fn worker_threads(&self) -> usize {
+        let cores = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(1);
+        cores.clamp(1, 4)
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        async fn read_login(stream: &mut tokio::net::TcpStream) -> Result<Vec<u8>, ()> {
+            // read frame: varint length + payload
+            let mut len_buf = [0u8; 5];
+            let mut len = 0usize;
+            let mut n = 0;
+            loop {
+                let b = stream.read(&mut len_buf[n..n + 1]).await.map_err(|_| ())?;
+                if b == 0 {
+                    return Err(());
+                }
+                let byte = len_buf[n];
+                len |= ((byte & 0x7F) as usize) << (7 * n);
+                n += 1;
+                if byte & 0x80 == 0 || n >= 5 {
+                    break;
+                }
+            }
+            let mut payload = vec![0u8; len];
+            stream.read_exact(&mut payload).await.map_err(|_| ())?;
+            Ok(payload)
+        }
 
     #[test]
     fn serialize_roundtrip_header() {
@@ -401,5 +427,50 @@ mod tests {
         /* palette_len at offset 8..10 */
         let plen = u16::from_be_bytes([blob[8], blob[9]]);
         assert!(plen >= 2);
+    }
+
+    #[tokio::test]
+    async fn full_join_flow() {
+        use tokio::net::TcpStream;
+        use tokio::time::timeout;
+
+        let stop = Arc::new(AtomicBool::new(false));
+        let cache = Arc::new(ChunkCache::new(16));
+        let modes = Arc::new(GamemodeManager::with_defaults());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(crate::net::serve(
+            listener,
+            "test".into(),
+            100,
+            cache,
+            0,
+            modes,
+            stop,
+        ));
+
+        let mut stream = TcpStream::connect(addr).await.unwrap();
+        // handshake (0x00, proto 763, addr localhost, port 25565, next=login)
+        let mut hs = Writer::new();
+        hs.write_varint(0x00);
+        hs.write_varint(763);
+        hs.write_string("localhost");
+        hs.buf.extend_from_slice(&25565u16.to_be_bytes());
+        hs.write_varint(2);
+        stream.write_all(&hs.buf).await.unwrap();
+        // login start (0x00 in login state)
+        let mut ls = Writer::new();
+        ls.write_varint(0x00);
+        ls.write_string("player");
+        stream.write_all(&ls.buf).await.unwrap();
+
+        let payload = read_login(&mut stream).await.unwrap();
+        let mut r = Reader::new(&payload);
+        assert_eq!(r.read_varint(), Some(0x02)); // login success
+        for _ in 0..16 {
+            r.read_u8().unwrap(); // uuid bytes
+        }
+        let _name = r.read_string().unwrap();
+        assert_eq!(r.remaining(), 0);
     }
 }

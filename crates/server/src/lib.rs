@@ -42,6 +42,8 @@ pub mod entity;
 pub mod events;
 /// Multi-gamemode network (one instance, many modes).
 pub mod gamemode;
+/// Async tokio network (scalable connections).
+pub mod net;
 /// Inventory binding.
 pub mod inventory;
 /// Load harness (N-player simulation).

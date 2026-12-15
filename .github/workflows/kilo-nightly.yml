@@ -1,0 +1,96 @@
+name: Kilo Nightly Audit
+
+# Daily self-audit: full check-all + stub/TODO scan. Failures and new
+# findings become deduplicated issues labeled for the Kilo agent
+# (agent:debug for breakage, agent:plan for self-improvement backlog).
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  audit:
+    name: check-all + self-improvement scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build \
+            pkg-config libzstd-dev liburing-dev lua5.1 liblua5.1-0-dev
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+
+      - name: just setup
+        run: just setup
+
+      - name: Install zizmor (free CLI, not in mise registry)
+        run: |
+          tmp=$(mktemp -d)
+          curl -sSfL https://github.com/woodruffw/zizmor/releases/download/v1.33.1/zizmor-x86_64-unknown-linux-gnu.tar.gz \
+            | tar -xz -C "$tmp"
+          sudo install "$(find "$tmp" -type f -name zizmor | head -1)" /usr/local/bin/zizmor
+
+      - name: Run check-all
+        id: checkall
+        continue-on-error: true
+        run: just check-all 2>&1 | tee check-all.log
+
+      - name: Self-improvement scan (stubs/dead code markers)
+        id: scan
+        run: |
+          {
+            echo "## Stub markers in engine sources"
+            rg -n "TODO|FIXME|unimplemented!|todo!" crates/server/src crates/nbt/src crates/protocol/src || true
+            echo ""
+            echo "## Clippy warnings count"
+            cargo clippy --workspace --all-targets 2>&1 | grep -E "^warning" | wc -l || true
+          } > scan.md
+          cat scan.md
+
+      - name: File or update issues
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHECKALL_OUTCOME: ${{ steps.checkall.outcome }}
+        run: |
+          TODAY=$(date -u +%F)
+          if [ "$CHECKALL_OUTCOME" != "success" ]; then
+            TITLE="nightly: check-all failing ($TODAY)"
+            if gh issue list --search "in:title \"nightly: check-all failing\" state:open" --json number --jq length | grep -q '^0$'; then
+              gh issue create --title "$TITLE" --label "agent:debug,area:ci" \
+                --body "Nightly \`just check-all\` failed. Tail of log:
+
+          \`\`\`
+          $(tail -n 80 check-all.log)
+          \`\`\`
+
+          Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            else
+              NUM=$(gh issue list --search "in:title \"nightly: check-all failing\" state:open" --json number --jq '.[0].number')
+              gh issue comment "$NUM" --body "Still failing on $TODAY. Latest log tail:
+
+          \`\`\`
+          $(tail -n 80 check-all.log)
+          \`\`\`"
+            fi
+          fi
+          if grep -qE "TODO|FIXME|unimplemented!|todo!" scan.md; then
+            TITLE="nightly: self-improvement audit ($TODAY)"
+            if gh issue list --search "in:title \"nightly: self-improvement audit\" state:open" --json number --jq length | grep -q '^0$'; then
+              gh issue create --title "$TITLE" --label "agent:plan,area:engine" \
+                --body "Self-improvement scan found stub markers. Triage each: implement, or file a scoped issue and remove the marker.
+
+          $(cat scan.md)"
+            fi
+          fi

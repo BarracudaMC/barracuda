@@ -1,0 +1,172 @@
+name: Kilo Agent
+
+# Task automation: issues labeled agent:code / agent:debug / agent:plan,
+# @kilo mentions in comments, or manual dispatch. The agent works on a
+# branch and opens a PR; check-all (ci.yml) is the merge gate.
+on:
+  issues:
+    types: [labeled]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Agent mode"
+        type: choice
+        options: [code, debug, plan]
+        default: plan
+      issue_number:
+        description: "Issue number to work on (blank = use prompt)"
+        required: false
+      prompt:
+        description: "Free-form task prompt (overrides issue)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: kilo-agent-${{ github.event.issue.number || inputs.issue_number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    name: kilo (${{ inputs.mode || 'auto' }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    # Only react to agent:* labels, @kilo comments from collaborators, or manual runs.
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'issues' && startsWith(github.event.label.name, 'agent:'))
+      || (github.event_name == 'issue_comment'
+          && contains(github.event.comment.body, '@kilo')
+          && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) }}
+    steps:
+      - name: Check Kilo API key secret
+        id: keycheck
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+        run: |
+          if [ -z "$KILO_API_KEY" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::KILO_API_KEY secret not set - add it in repo Settings > Secrets and variables > Actions (see scripts/bc-gh-setup)."
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.keycheck.outputs.enabled == 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install system dependencies
+        if: steps.keycheck.outputs.enabled == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build \
+            pkg-config libzstd-dev liburing-dev lua5.1 liblua5.1-0-dev
+
+      - name: Install toolchains (mise)
+        if: steps.keycheck.outputs.enabled == 'true'
+        uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+
+      - name: just setup
+        if: steps.keycheck.outputs.enabled == 'true'
+        run: just setup
+
+      - name: Install Kilo CLI
+        if: steps.keycheck.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          gh release download --repo Kilo-Org/kilocode \
+            --pattern 'kilo-linux-x64.tar.gz' --dir "$HOME/.local/bin" || \
+          gh release download --repo Kilo-Org/kilocode --clobber \
+            --pattern 'kilo-linux-x64.tar.gz' --dir "$HOME/.local/bin"
+          tar -xzf "$HOME/.local/bin/kilo-linux-x64.tar.gz" -C "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          kilo --version
+
+      - name: Build prompt
+        if: steps.keycheck.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          LABEL_NAME: ${{ github.event.label.name }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          INPUT_MODE: ${{ inputs.mode }}
+          INPUT_ISSUE: ${{ inputs.issue_number }}
+          INPUT_PROMPT: ${{ inputs.prompt }}
+        run: |
+          MODE="${INPUT_MODE:-code}"
+          if [ "$EVENT_NAME" = "issues" ]; then
+            MODE="${LABEL_NAME#agent:}"
+          fi
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            case "$COMMENT_BODY" in
+              *"@kilo plan"*) MODE=plan ;;
+              *"@kilo debug"*) MODE=debug ;;
+              *"@kilo code"*) MODE=code ;;
+            esac
+          fi
+          ISSUE_NO="${INPUT_ISSUE:-${{ github.event.issue.number }}}"
+          {
+            echo "You are an autonomous Barracuda engine agent. Mode: $MODE."
+            echo "Model discipline: work only on the task below; follow AGENTS.md hard rules"
+            echo "(no unwrap/expect/panic/indexing in packet parsing or tick, bounds-checked IO)."
+            echo "Validation gate for every change: cargo build --workspace, cargo test -p server --lib,"
+            echo "cargo clippy (deny unwrap_used/expect_used/panic/indexing_slicing), cargo fmt."
+            echo "Repository: pure-Rust Minecraft server engine (tokio + azalea-protocol 0.16),"
+            echo "protocols 767..775. Engine ships everything; gamemode logic lives only in .luamc."
+            echo "Plan/backlog: .kilo/plans/1796999713332-engine-completion-plan.md"
+            echo ""
+            case "$MODE" in
+              plan)
+                echo "PLAN MODE: do not edit code. Analyze the issue, update the plan document"
+                echo "on a branch plan/issue-$ISSUE_NO, and post the plan summary as an issue comment."
+                ;;
+              debug)
+                echo "DEBUG MODE: reproduce the failure first (run the failing test/command),"
+                echo "find the root cause, fix minimally, re-run validation."
+                echo "Work on branch agent/issue-$ISSUE_NO, commit, push, open a PR closing the issue."
+                ;;
+              *)
+                echo "CODE MODE: implement the issue on branch agent/issue-$ISSUE_NO,"
+                echo "commit with a clear message, push, open a PR (Closes #$ISSUE_NO)"
+                echo "labeled with the issue's area labels. Keep the diff scoped to the issue."
+                ;;
+            esac
+            echo ""
+            if [ -n "$ISSUE_NO" ]; then
+              echo "Issue #$ISSUE_NO:"
+              gh issue view "$ISSUE_NO" --json title,body,labels \
+                --jq '"TITLE: " + .title + "\nLABELS: " + ([.labels[].name] | join(",")) + "\n\n" + .body'
+            fi
+            if [ -n "$INPUT_PROMPT" ]; then
+              echo "Manual prompt: $INPUT_PROMPT"
+            fi
+            if [ "$EVENT_NAME" = "issue_comment" ]; then
+              echo "Triggering comment:"
+              echo "$COMMENT_BODY"
+            fi
+          } > prompt.txt
+          echo "mode=$MODE" >> "$GITHUB_OUTPUT"
+          echo "issue_no=$ISSUE_NO" >> "$GITHUB_OUTPUT"
+          head -n 40 prompt.txt
+
+      - name: Run Kilo agent
+        if: steps.keycheck.outputs.enabled == 'true'
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+          KILOCODE_API_KEY: ${{ secrets.KILO_API_KEY }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KILO_MODEL: ${{ vars.KILO_MODEL }}
+        run: |
+          kilo run --auto --model "${KILO_MODEL:-kilo/free}" "$(cat prompt.txt)"

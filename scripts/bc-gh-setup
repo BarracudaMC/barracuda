@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# bc-gh-setup — one-time GitHub configuration for the Kilo agent automation.
+#
+# Creates the labels used by .github/workflows/kilo-agent.yml and prints the
+# required repository settings. Idempotent; safe to re-run.
+set -euo pipefail
+
+repo="${1:-$(gh repo view --json nameWithOwner -q .nameWithOwner)}"
+echo "Configuring labels on $repo"
+
+label() {
+  local name="$1" color="$2" desc="$3"
+  gh label create --repo "$repo" --name "$name" --color "$color" --description "$desc" --force >/dev/null 2>&1 || true
+  echo "  label: $name"
+}
+
+# Agent modes (consumed by kilo-agent.yml triggers)
+label "agent:plan"  "5319e7" "Kilo agent: plan mode (design only, no code)"
+label "agent:code"  "0e8a16" "Kilo agent: implement this issue"
+label "agent:debug" "d93f0b" "Kilo agent: reproduce and fix"
+
+# Engine areas
+for area in engine net world-gen lighting blocks inventory entities combat physics dev-api ci persistence security; do
+  label "area:$area" "1d76db" "Area: $area"
+done
+
+# Channels / workflow
+label "channel:promotion" "fbca04" "Channel promotion PR (dev->alpha->beta->main)"
+label "nightly"           "c5defe" "Created/touched by the nightly audit workflow"
+label "priority:high"     "b60205" "High priority"
+label "priority:medium"   "fbca04" "Medium priority"
+label "priority:low"      "0e8a16" "Low priority"
+
+cat <<'EOF'
+
+Done. Remaining manual steps in GitHub Settings:
+  1. Secrets and variables > Actions > Secrets: add KILO_API_KEY
+     (Kilo API key from https://app.kilo.ai — without it kilo-agent.yml
+     skips every run with a notice instead of failing).
+  2. (optional) Variables: KILO_MODEL — Kilo model id for the agent
+     workflows. Default when unset: kilo/free .
+  3. Branch protection on main: require the check-all CI job.
+     Promotion flow: dev -> alpha -> beta -> main (Promote channel workflow).
+EOF

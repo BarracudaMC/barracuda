@@ -71,7 +71,7 @@ jobs:
       - name: Run planning mode
         env:
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          KILO_MODEL: nemotron-3-ultra:high
+          KILO_MODEL: kilo/nemotron-3-ultra:free:high
           KILOCODE_MODE: plan
         run: |
           kilo run --auto --model "${KILO_MODEL:-kilo/free}" \
@@ -140,7 +140,7 @@ jobs:
       - name: Run coding mode
         env:
           KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
-          KILO_MODEL: muse-ember-1.1
+          KILO_MODEL: meta/meta-muse-ember-1.1:free:max
           KILOCODE_MODE: code
         run: |
           kilo run --auto --model "${KILO_MODEL:-kilo/free}" \

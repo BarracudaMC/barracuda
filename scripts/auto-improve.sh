@@ -15,7 +15,7 @@ git checkout -b "$BRANCH_NAME"
 # Step 2: Run planning mode (nemotron-3-ultra High) to identify gaps and write plan
 if command -v kilo &>/dev/null; then
     echo "Running planning mode with nemotron-3-ultra (high reasoning effort)..."
-    kilo run --auto --model "nemotron-3-ultra:high" \
+    kilo run --auto --model "kilo/nemotron-3-ultra:free:high" \
         "Inspect the Barracuda repository at $(pwd). Identify exactly one high-impact bug, edge case, or missing feature. Write a concise, actionable specification to .kilo-plan.md following the format: goal, constraints, decisions, validation steps, open questions. Focus on areas that would impact stability, performance, or correctness of the Minecraft engine. Be specific and concrete."
 else
     echo "Kilo CLI not found - performing manual gap analysis"
@@ -39,7 +39,7 @@ if [ -f .kilo-plan.md ]; then
     echo "Running coding mode with muse-ember-1.1 to implement the plan..."
 
     if command -v kilo &>/dev/null; then
-        kilo run --auto --model "muse-ember-1.1" \
+        kilo run --auto --model "meta/meta-muse-ember-1.1:free:max" \
             "Implement the entire plan documented in .kilo-plan.md for the Barracuda engine. Follow all AGENTS.md hard rules: no unwrap/expect/panic/indexing in packet parsing or tick loop, all IO must be bounds-checked, no TODO/FIXME/unimplemented! stubs. Engine is a pure-Rust Minecraft server (tokio + azalea-protocol 0.16), protocols 767..775. Engine ships all blocks/physics/recipes/combat/inventory/mobs-lite; gamemode logic lives only in .luamc. Make all changes atomic and bounds-checked. After implementation, delete .kilo-plan.md and run full verification."
     else
         echo "Kilo CLI not found - running cargo build/test as fallback"

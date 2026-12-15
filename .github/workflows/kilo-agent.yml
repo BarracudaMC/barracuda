@@ -82,15 +82,13 @@ jobs:
 
       - name: Install Kilo CLI
         if: steps.keycheck.outputs.enabled == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Direct release-asset URL (no API auth): `gh release download` hits
+        # the Kilo-Org IP allowlist from Actions runners (HTTP 403).
         run: |
           mkdir -p "$HOME/.local/bin"
-          gh release download --repo Kilo-Org/kilocode \
-            --pattern 'kilo-linux-x64.tar.gz' --dir "$HOME/.local/bin" || \
-          gh release download --repo Kilo-Org/kilocode --clobber \
-            --pattern 'kilo-linux-x64.tar.gz' --dir "$HOME/.local/bin"
-          tar -xzf "$HOME/.local/bin/kilo-linux-x64.tar.gz" -C "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/kilo.tar.gz" \
+            https://github.com/Kilo-Org/kilocode/releases/latest/download/kilo-linux-x64.tar.gz
+          tar -xzf "$HOME/.local/bin/kilo.tar.gz" -C "$HOME/.local/bin" kilo
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           kilo --version
 

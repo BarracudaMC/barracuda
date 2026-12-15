@@ -38,6 +38,12 @@ jobs:
           fetch-depth: 0
 
       - name: Install toolchains (mise)
+        uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+
+      - name: just setup
         run: just setup
 
       - name: Verify Kilo API key
@@ -102,6 +108,12 @@ jobs:
           name: kilo-plan
 
       - name: Install toolchains (mise)
+        uses: jdx/mise-action@v2
+        with:
+          install: true
+          cache: true
+
+      - name: just setup
         run: just setup
 
       - name: Verify Kilo API key

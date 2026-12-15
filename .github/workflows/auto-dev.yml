@@ -1,0 +1,157 @@
+name: Auto-Improvement
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Agent mode (plan then code)"
+        type: select
+        options:
+          [plan, code]
+        default: plan
+      prompt:
+        description: "Free-form task prompt (overrides default)"
+        required: false
+      schedule:
+        description: "Run on schedule (cron expression)"
+        type: text
+        default: "0 3 * * 0"
+    secrets:
+      KILO_API_KEY:
+        description: "Kilo API key for model access"
+        required: true
+
+jobs:
+  plan:
+    name: Planning Phase (nemotron-3-ultra High)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install toolchains (mise)
+        run: just setup
+
+      - name: Verify Kilo API key
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+        run: |
+          if [ -z "$KILO_API_KEY" ]; then
+            echo "::error::KILO_API_KEY secret is not set"
+            exit 1
+          fi
+          echo "KILO_API_KEY is set"
+
+      - name: Setup Kilo CLI
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/kilo.tar.gz" \
+            https://github.com/Kilo-Org/kilocode/releases/latest/download/kilo-linux-x64.tar.gz
+          tar -xzf "$HOME/.local/bin/kilo.tar.gz" -C "$HOME/.local/bin" kilo
+          chmod +x "$HOME/.local/bin/kilo"
+          kilo --version
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Run planning mode
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+          KILO_MODEL: nemotron-3-ultra:high
+          KILOCODE_MODE: plan
+        run: |
+          kilo run --auto --model "${KILO_MODEL:-kilo/free}" \
+            "You are an autonomous Barracuda engine agent in PLANNING mode with nemotron-3-ultra (high reasoning effort). Inspect the Barracuda repository. Identify exactly one high-impact bug, edge case, or missing feature. Write a concise, actionable specification to .kilo-plan.md following this format: goal, constraints, decisions, validation steps, open questions. Focus on areas that would impact stability, performance, or correctness of the Minecraft engine. Be specific and concrete. Do not implement any code changes."
+
+  code:
+    name: Implementation Phase (muse-ember-1.1 Max)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    needs: plan
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install toolchains (mise)
+        run: just setup
+
+      - name: Verify Kilo API key
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+        run: |
+          if [ -z "$KILO_API_KEY" ]; then
+            echo "::error::KILO_API_KEY secret is not set"
+            exit 1
+          fi
+
+      - name: Setup Kilo CLI
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL -o "$HOME/.local/bin/kilo.tar.gz" \
+            https://github.com/Kilo-Org/kilocode/releases/latest/download/kilo-linux-x64.tar.gz
+          tar -xzf "$HOME/.local/bin/kilo.tar.gz" -C "$HOME/.local/bin" kilo
+          chmod +x "$HOME/.local/bin/kilo"
+          kilo --version
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Run coding mode
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+          KILO_MODEL: muse-ember-1.1
+          KILOCODE_MODE: code
+        run: |
+          kilo run --auto --model "${KILO_MODEL:-kilo/free}" \
+            "You are an autonomous Barracuda engine agent in CODE mode with muse-ember-1.1 (maximum context/quality profile). Implement the entire plan documented in .kilo-plan.md for the Barracuda engine. Follow all AGENTS.md hard rules: no unwrap/expect/panic/indexing in packet parsing or tick loop, all IO must be bounds-checked, no TODO/FIXME/unimplemented!/empty functions. Engine is a pure-Rust Minecraft server (tokio + azalea-protocol 0.16), protocols 767..775. Engine ships all blocks/physics/recipes/combat/inventory/mobs-lite; gamemode logic lives only in .luamc. Make all changes atomic and bounds-checked. After implementation, delete .kilo-plan.md and run full verification."
+
+      - name: Delete plan file
+        if: always()
+        run: rm -f .kilo-plan.md
+
+      - name: Run verification (just check-all)
+        env:
+          KILO_API_KEY: ${{ secrets.KILO_API_KEY }}
+        run: |
+          just check-all
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -ne 0 ]; then
+            echo "::error::just check-all failed"
+            exit 1
+          fi
+          echo "Verification passed"
+
+      - name: Commit and open PR
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "kilo-auto"
+          git config user.email "kilo-auto@users.noreply.github.com"
+          git add .
+          git commit -m "autonomous improvement: plan and code execution via Kilo Gateway"
+          git push origin HEAD
+          # Open a PR
+          PR_BODY="## Autonomous Improvement
+
+This PR was generated automatically by the Kilo Gateway two-stage pipeline:
+- **Planning phase:** `nemotron-3-ultra` with `high` reasoning effort
+- **Implementation phase:** `muse-ember-1.1` with maximum context/quality profile
+
+All changes follow AGENTS.md hard rules. No stubs, no unwrap/expect/panic in critical areas, all IO bounds-checked.
+
+Please review the changes before merging."
+          gh pr create --title "autonomous improvement: $(date +%Y%m%d-%H%M%S)" --body "$PR_BODY" --base main || echo "PR creation attempted"

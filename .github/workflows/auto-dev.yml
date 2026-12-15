@@ -12,14 +12,15 @@ on:
       prompt:
         description: "Free-form task prompt (overrides default)"
         required: false
-      schedule:
-        description: "Run on schedule (cron expression)"
-        type: text
-        default: "0 3 * * 0"
-    secrets:
-      KILO_API_KEY:
-        description: "Kilo API key for model access"
-        required: true
+  # Every hour at minute 0 (UTC). GitHub may delay scheduled runs under load.
+  schedule:
+    - cron: '0 * * * *'
+
+# Never run two iterations at once: the plan+code jobs can take up to ~3h in
+# the worst case, so an hourly trigger must queue instead of racing itself.
+concurrency:
+  group: auto-dev
+  cancel-in-progress: false
 
 jobs:
   plan:
@@ -70,6 +71,16 @@ jobs:
           kilo run --auto --model "${KILO_MODEL:-kilo/free}" \
             "You are an autonomous Barracuda engine agent in PLANNING mode with nemotron-3-ultra (high reasoning effort). Inspect the Barracuda repository. Identify exactly one high-impact bug, edge case, or missing feature. Write a concise, actionable specification to .kilo-plan.md following this format: goal, constraints, decisions, validation steps, open questions. Focus on areas that would impact stability, performance, or correctness of the Minecraft engine. Be specific and concrete. Do not implement any code changes."
 
+      # The code job runs on a fresh runner, so hand the plan over as an artifact.
+      - name: Upload plan artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kilo-plan
+          path: .kilo-plan.md
+          if-no-files-found: warn
+          retention-days: 1
+
   code:
     name: Implementation Phase (muse-ember-1.1 Max)
     runs-on: ubuntu-24.04
@@ -84,6 +95,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Download plan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: kilo-plan
 
       - name: Install toolchains (mise)
         run: just setup
@@ -147,11 +163,11 @@ jobs:
           # Open a PR
           PR_BODY="## Autonomous Improvement
 
-This PR was generated automatically by the Kilo Gateway two-stage pipeline:
-- **Planning phase:** `nemotron-3-ultra` with `high` reasoning effort
-- **Implementation phase:** `muse-ember-1.1` with maximum context/quality profile
+          This PR was generated automatically by the Kilo Gateway two-stage pipeline:
+          - **Planning phase:** \`nemotron-3-ultra\` with \`high\` reasoning effort
+          - **Implementation phase:** \`muse-ember-1.1\` with maximum context/quality profile
 
-All changes follow AGENTS.md hard rules. No stubs, no unwrap/expect/panic in critical areas, all IO bounds-checked.
+          All changes follow AGENTS.md hard rules. No stubs, no unwrap/expect/panic in critical areas, all IO bounds-checked.
 
-Please review the changes before merging."
+          Please review the changes before merging."
           gh pr create --title "autonomous improvement: $(date +%Y%m%d-%H%M%S)" --body "$PR_BODY" --base main || echo "PR creation attempted"

@@ -1,0 +1,62 @@
+bitflags v1.3.2
+└── io-uring v0.6.4
+    └── core v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/core)
+        └── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)
+
+bitflags v2.13.2
+├── core v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/core) (*)
+└── nix v0.28.0
+    └── core v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/core) (*)
+
+bitflags v2.13.2
+└── rustix v1.1.6
+    └── which v7.0.3
+        └── luajit-src v210.5.12+a4f56a4
+            [build-dependencies]
+            └── mlua-sys v0.6.8
+                └── mlua v0.9.9
+                    └── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)
+
+either v1.19.0
+└── which v7.0.3 (*)
+
+either v1.19.0
+├── itertools v0.10.5
+│   ├── criterion v0.5.1
+│   │   [dev-dependencies]
+│   │   └── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)
+│   └── criterion-plot v0.5.0
+│       └── criterion v0.5.1 (*)
+└── rayon v1.12.0
+    └── criterion v0.5.1 (*)
+
+syn v2.0.119
+├── tracing-attributes v0.1.31 (proc-macro)
+│   └── tracing v0.1.44
+│       └── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)
+└── zerocopy-derive v0.8.66 (proc-macro)
+    └── zerocopy v0.8.66
+        └── half v2.7.1
+            └── ciborium-ll v0.2.2
+                └── ciborium v0.2.2
+                    └── criterion v0.5.1 (*)
+
+syn v3.0.10
+├── serde_derive v1.0.229 (proc-macro)
+│   ├── criterion v0.5.1 (*)
+│   └── serde v1.0.229
+│       ├── bincode v1.3.3
+│       │   └── core v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/core) (*)
+│       ├── ciborium v0.2.2 (*)
+│       ├── core v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/core) (*)
+│       ├── criterion v0.5.1 (*)
+│       ├── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)
+│       └── tinytemplate v1.2.1
+│           └── criterion v0.5.1 (*)
+├── thiserror-impl v2.0.21 (proc-macro)
+│   └── thiserror v2.0.21
+│       ├── core v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/core) (*)
+│       └── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)
+└── tokio-macros v2.7.2 (proc-macro)
+    └── tokio v1.54.1
+        └── server v0.1.0 (/home/kacperz99/Dokumenty/Projekt domyślny/barracuda/crates/server)

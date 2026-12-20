@@ -23,6 +23,7 @@ protocol = { path = "../protocol" }
 nbt = { path = "../nbt" }
 world = { path = "../world" }
 ffi = { path = "../ffi" }
+core = { path = "../core" }
 
 # Serialization
 serde = { version = "1", features = ["derive"] }
@@ -45,6 +46,10 @@ tracing = "0.1"
 
 # libc for MAP_32BIT LuaJIT pool + mmap
 libc = "0.2"
+
+# Core engine infrastructure
+once_cell = "1.19"
+thiserror = "2"
 
 [build-dependencies]
 cc = "1.0"

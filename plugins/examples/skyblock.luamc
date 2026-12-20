@@ -1,0 +1,64 @@
+//! Reference gamemode: SkyBlock (pure .luamc - no engine code touched)
+
+function on_load(ctx)
+    Barracuda.log("info", "SkyBlock gamemode loading...")
+    Barracuda.register_gamemode("skyblock", {
+        pvp = false,
+        pve = false,
+        creative = false,
+        keep_inventory = false,
+        hunger = true,
+        flight = false,
+        spectator = false,
+        build = true,
+        break_blocks = true,
+        place_blocks = true,
+        mob_spawning = false,
+        natural_regeneration = true,
+    })
+    Barracuda.log("info", "SkyBlock gamemode loaded")
+end
+
+function on_unload()
+    Barracuda.log("info", "SkyBlock gamemode unloading")
+end
+
+function on_tick(delta_ms)
+end
+
+function on_player_join(event)
+    local player = event.player
+    player:send_message("Welcome to SkyBlock!")
+    player:send_message("You are on a floating island. Survive!")
+    if Barracuda.limbo then
+        Barracuda.limbo.approve(player)
+    end
+end
+
+function on_player_quit(event)
+    Barracuda.log("info", "Player left: " .. event.player:name())
+end
+
+function on_block_break(event)
+    if event.cancel then return end
+    -- SkyBlock: allow block breaking
+end
+
+function on_block_place(event)
+    if event.cancel then return end
+    -- SkyBlock: allow block placement
+end
+
+function on_entity_damage(event)
+    if event.cancel then return end
+end
+
+function on_entity_death(event)
+    local entity = event.entity
+    if entity:type() == "player" then
+        Barracuda.log("info", "Player died in SkyBlock: " .. entity:name())
+        Barracuda.schedule(8000, function()
+            entity:spawn()
+        end)
+    end
+end

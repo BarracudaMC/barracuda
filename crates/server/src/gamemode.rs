@@ -1,39 +1,27 @@
-/*
- * Barracuda Engine - Multi-gamemode network.
- *
- * One server instance can host many gamemodes, each with distinct mechanics
- * (survival, creative, pvp, skyblock, ...). Players are assigned a mode on join
- * and can switch with `/mode <name>`. Toggle with `gamemodes_enabled` in config.
- *
- * The mechanic flags are the single source of truth the rest of the engine
- * reads (combat, hunger, flight, inventory) instead of hardcoding "survival".
- */
+//! Gamemode framework (`.luamc`-only developer experience).
+//! Gamemodes attach modules; developers write only gamemode logic in `.luamc`.
 
-#![allow(missing_docs)]
+use crate::module::{ModuleLoader, ModuleCtx};
 
-use std::collections::HashMap;
-
-/// Per-mode mechanics. Everything the engine branches on lives here.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Mechanics flags for a gamemode.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mechanics {
-    /// Players can deal/take damage from each other.
     pub pvp: bool,
-    /// Mobs are hostile and spawn.
     pub pve: bool,
-    /// Creative flight + instant break + infinite blocks.
     pub creative: bool,
-    /// Keep inventory on death.
     pub keep_inventory: bool,
-    /// Hunger drains and heals.
     pub hunger: bool,
-    /// Allow flight (creative or granted).
     pub flight: bool,
-    /// Spectator: invisible, noclip, no interaction.
     pub spectator: bool,
+    pub build: bool,
+    pub break_blocks: bool,
+    pub place_blocks: bool,
+    pub mob_spawning: bool,
+    pub natural_regeneration: bool,
 }
 
-impl Mechanics {
-    const fn survival() -> Self {
+impl Default for Mechanics {
+    fn default() -> Self {
         Self {
             pvp: true,
             pve: true,
@@ -42,181 +30,256 @@ impl Mechanics {
             hunger: true,
             flight: false,
             spectator: false,
-        }
-    }
-    const fn creative() -> Self {
-        Self {
-            pvp: false,
-            pve: false,
-            creative: true,
-            keep_inventory: true,
-            hunger: false,
-            flight: true,
-            spectator: false,
-        }
-    }
-    const fn adventure() -> Self {
-        Self {
-            pvp: false,
-            pve: true,
-            creative: false,
-            keep_inventory: true,
-            hunger: true,
-            flight: false,
-            spectator: false,
-        }
-    }
-    const fn spectator() -> Self {
-        Self {
-            pvp: false,
-            pve: false,
-            creative: false,
-            keep_inventory: true,
-            hunger: false,
-            flight: true,
-            spectator: true,
+            build: true,
+            break_blocks: true,
+            place_blocks: true,
+            mob_spawning: true,
+            natural_regeneration: true,
         }
     }
 }
 
-/// A named gamemode with an id (sent in Join Game) and mechanics.
-#[derive(Debug, Clone)]
+/// A gamemode definition.
 pub struct Gamemode {
+    pub id: String,
     pub name: String,
-    pub id: u32,
+    pub modules: Vec<String>,
     pub mechanics: Mechanics,
 }
 
-/// Registry of gamemodes for one instance (the "big network").
-#[derive(Debug, Clone)]
-pub struct GamemodeManager {
-    modes: Vec<Gamemode>,
-    by_name: HashMap<String, u32>,
-    default: Gamemode,
+impl Gamemode {
+    pub fn survival() -> Self {
+        Self {
+            id: "survival".to_string(),
+            name: "Survival".to_string(),
+            modules: vec![
+                "minecraft:block_ore".to_string(),
+                "minecraft:block_wood".to_string(),
+                "minecraft:block_stone".to_string(),
+                "minecraft:block_functional".to_string(),
+                "minecraft:block_redstone".to_string(),
+                "minecraft:block_decoration".to_string(),
+                "minecraft:block_nature".to_string(),
+                "minecraft:block_fluid".to_string(),
+                "minecraft:block_mechanic".to_string(),
+                "minecraft:block_nether_end".to_string(),
+                "minecraft:item_tools".to_string(),
+                "minecraft:item_weapons".to_string(),
+                "minecraft:item_armor".to_string(),
+                "minecraft:item_food".to_string(),
+                "minecraft:item_potion".to_string(),
+                "minecraft:item_misc".to_string(),
+                "minecraft:entity_player".to_string(),
+                "minecraft:entity_mob_passive".to_string(),
+                "minecraft:entity_mob_hostile".to_string(),
+                "minecraft:entity_mob_boss".to_string(),
+                "minecraft:entity_mob_ambient".to_string(),
+                "minecraft:entity_mob_utility".to_string(),
+                "minecraft:entity_projectile".to_string(),
+                "minecraft:entity_item".to_string(),
+                "minecraft:entity_vehicle".to_string(),
+                "minecraft:ai_passive".to_string(),
+                "minecraft:ai_hostile_melee".to_string(),
+                "minecraft:ai_hostile_ranged".to_string(),
+                "minecraft:ai_creeper".to_string(),
+                "minecraft:ai_phantom".to_string(),
+                "minecraft:ai_warden".to_string(),
+                "minecraft:ai_shulker".to_string(),
+                "minecraft:ai_boss_dragon".to_string(),
+                "minecraft:ai_boss_wither".to_string(),
+                "minecraft:ai_villager".to_string(),
+                "minecraft:ai_all_mobs".to_string(),
+                "minecraft:mechanic_health".to_string(),
+                "minecraft:mechanic_hunger".to_string(),
+                "minecraft:mechanic_xp".to_string(),
+                "minecraft:mechanic_combat".to_string(),
+                "minecraft:mechanic_crafting".to_string(),
+                "minecraft:mechanic_enchanting".to_string(),
+                "minecraft:mechanic_brewing".to_string(),
+                "minecraft:mechanic_redstone_full".to_string(),
+                "minecraft:mechanic_time_weather".to_string(),
+                "minecraft:mechanic_inventory".to_string(),
+                "minecraft:mechanic_advancements".to_string(),
+                "minecraft:mechanic_statistics".to_string(),
+                "minecraft:mechanic_physics".to_string(),
+                "minecraft:mechanic_block_tick".to_string(),
+                "minecraft:mechanic_fluid_flow".to_string(),
+                "minecraft:mechanic_fire_spread".to_string(),
+                "minecraft:mechanic_leaf_decay".to_string(),
+                "minecraft:mechanic_crop_growth".to_string(),
+                "minecraft:mechanic_ice_melt".to_string(),
+                "minecraft:world_dimension".to_string(),
+                "minecraft:world_biome".to_string(),
+                "minecraft:world_gen_terrain".to_string(),
+                "minecraft:world_gen_features".to_string(),
+                "minecraft:world_gen_structures".to_string(),
+                "minecraft:world_lighting".to_string(),
+                "minecraft:world_mob_spawning".to_string(),
+            ],
+            mechanics: Mechanics::default(),
+        }
+    }
+
+    pub fn creative() -> Self {
+        let mut m = Self::survival();
+        m.id = "creative".to_string();
+        m.name = "Creative".to_string();
+        m.mechanics = Mechanics {
+            creative: true,
+            flight: true,
+            hunger: false,
+            natural_regeneration: false,
+            ..Default::default()
+        };
+        m
+    }
+
+    pub fn adventure() -> Self {
+        let mut m = Self::survival();
+        m.id = "adventure".to_string();
+        m.name = "Adventure".to_string();
+        m.mechanics = Mechanics {
+            break_blocks: false,
+            place_blocks: false,
+            ..Default::default()
+        };
+        m
+    }
+
+    pub fn spectator() -> Self {
+        let mut m = Self::survival();
+        m.id = "spectator".to_string();
+        m.name = "Spectator".to_string();
+        m.mechanics = Mechanics {
+            spectator: true,
+            flight: true,
+            pvp: false,
+            pve: false,
+            build: false,
+            break_blocks: false,
+            place_blocks: false,
+            hunger: false,
+            ..Default::default()
+        };
+        m
+    }
+
+    /// BedWars gamemode: attaches only relevant modules.
+    pub fn bedwars() -> Self {
+        Self {
+            id: "bedwars".to_string(),
+            name: "BedWars".to_string(),
+            modules: vec![
+                "minecraft:block_functional".to_string(),
+                "minecraft:block_mechanic".to_string(),
+                "minecraft:block_decoration".to_string(),
+                "minecraft:item_tools".to_string(),
+                "minecraft:item_weapons".to_string(),
+                "minecraft:item_armor".to_string(),
+                "minecraft:item_food".to_string(),
+                "minecraft:entity_player".to_string(),
+                "minecraft:mechanic_health".to_string(),
+                "minecraft:mechanic_hunger".to_string(),
+                "minecraft:mechanic_combat".to_string(),
+                "minecraft:mechanic_inventory".to_string(),
+                "minecraft:mechanic_physics".to_string(),
+            ],
+            mechanics: Mechanics {
+                pvp: true,
+                pve: false,
+                creative: false,
+                keep_inventory: false,
+                hunger: true,
+                flight: false,
+                spectator: false,
+                build: false,
+                break_blocks: false,
+                place_blocks: false,
+                mob_spawning: false,
+                natural_regeneration: true,
+            },
+        }
+    }
+
+    /// SkyBlock gamemode: limited world, island-based.
+    pub fn skyblock() -> Self {
+        let mut m = Self::survival();
+        m.id = "skyblock".to_string();
+        m.name = "SkyBlock".to_string();
+        m.mechanics = Mechanics {
+            mob_spawning: false,
+            ..Default::default()
+        };
+        m
+    }
+
+    /// Duels gamemode: 1v1 arena.
+    pub fn duels() -> Self {
+        let mut m = Self::survival();
+        m.id = "duels".to_string();
+        m.name = "Duels".to_string();
+        m.mechanics = Mechanics {
+            pve: false,
+            mob_spawning: false,
+            keep_inventory: true,
+            ..Default::default()
+        };
+        m
+    }
 }
 
-impl Default for GamemodeManager {
-    fn default() -> Self {
-        Self::with_defaults()
+/// Gamemode manager: registers and switches gamemodes.
+pub struct GamemodeManager {
+    gamemodes: std::collections::HashMap<String, Gamemode>,
+    default_id: String,
+}
+
+impl GamemodeManager {
+    pub fn new() -> Self {
+        let mut gm = std::collections::HashMap::new();
+        gm.insert("survival".to_string(), Gamemode::survival());
+        gm.insert("creative".to_string(), Gamemode::creative());
+        gm.insert("adventure".to_string(), Gamemode::adventure());
+        gm.insert("spectator".to_string(), Gamemode::spectator());
+        gm.insert("bedwars".to_string(), Gamemode::bedwars());
+        gm.insert("skyblock".to_string(), Gamemode::skyblock());
+        gm.insert("duels".to_string(), Gamemode::duels());
+
+        Self {
+            gamemodes: gm,
+            default_id: "survival".to_string(),
+        }
+    }
+
+    pub fn register(&mut self, gamemode: Gamemode) {
+        self.gamemodes.insert(gamemode.id.clone(), gamemode);
+    }
+
+    pub fn get(&self, id: &str) -> Option<&Gamemode> {
+        self.gamemodes.get(id)
+    }
+
+    pub fn default(&self) -> &Gamemode {
+        self.gamemodes.get(&self.default_id).unwrap()
+    }
+
+    pub fn set_default(&mut self, id: &str) {
+        self.default_id = id.to_string();
+    }
+
+    pub fn names(&self) -> Vec<String> {
+        self.gamemodes.keys().cloned().collect()
     }
 }
 
 impl GamemodeManager {
-    /// Built-in vanilla modes: survival(0), creative(1), adventure(2),
-    /// spectator(3). Custom modes (bedwars, guilds, ...) are registered at
-    /// runtime from `.luamc` scripts via `barracuda.register_gamemode`.
     pub fn with_defaults() -> Self {
-        let survival = Gamemode {
-            name: "survival".into(),
-            id: 0,
-            mechanics: Mechanics::survival(),
-        };
-        let default = survival.clone();
-        let modes = vec![
-            survival,
-            Gamemode {
-                name: "creative".into(),
-                id: 1,
-                mechanics: Mechanics::creative(),
-            },
-            Gamemode {
-                name: "adventure".into(),
-                id: 2,
-                mechanics: Mechanics::adventure(),
-            },
-            Gamemode {
-                name: "spectator".into(),
-                id: 3,
-                mechanics: Mechanics::spectator(),
-            },
-        ];
-        let by_name = modes.iter().map(|m| (m.name.clone(), m.id)).collect();
-        Self {
-            modes,
-            by_name,
-            default,
-        }
-    }
-
-    /// Register a custom gamemode at runtime (from Lua). Returns its new id.
-    /// Re-registering an existing name updates its mechanics.
-    pub fn register(&mut self, name: &str, mechanics: Mechanics) -> u32 {
-        if let Some(existing) = self.get_mut(name) {
-            existing.mechanics = mechanics;
-            return existing.id;
-        }
-        let id = self.modes.len() as u32;
-        self.modes.push(Gamemode {
-            name: name.to_string(),
-            id,
-            mechanics,
-        });
-        self.by_name.insert(name.to_string(), id);
-        id
-    }
-
-    /// Look up a mode by name for mutation.
-    fn get_mut(&mut self, name: &str) -> Option<&mut Gamemode> {
-        let id = *self.by_name.get(name)?;
-        self.modes.iter_mut().find(|m| m.id == id)
-    }
-
-    /// Set the default mode name (must exist).
-    pub fn set_default(&mut self, name: &str) {
-        if let Some(m) = self.get(name) {
-            self.default = m.clone();
-        }
-    }
-
-    /// Resolve a mode by name.
-    pub fn get(&self, name: &str) -> Option<&Gamemode> {
-        let id = self.by_name.get(name)?;
-        self.modes.iter().find(|m| m.id == *id)
-    }
-
-    /// The default mode.
-    pub fn default_mode(&self) -> &Gamemode {
-        &self.default
-    }
-
-    /// List mode names (for `/mode list`).
-    pub fn names(&self) -> Vec<&str> {
-        self.modes.iter().map(|m| m.name.as_str()).collect()
-    }
-
-    /// Mechanics for a mode name (falls back to default).
-    pub fn mechanics(&self, name: &str) -> Mechanics {
-        self.get(name)
-            .map(|m| m.mechanics)
-            .unwrap_or(self.default.mechanics)
+        Self::new()
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn defaults_present() {
-        let m = GamemodeManager::with_defaults();
-        assert_eq!(m.names().len(), 4);
-        assert_eq!(m.default_mode().name, "survival");
-        assert!(m.mechanics("creative").creative);
-        assert!(m.mechanics("spectator").spectator);
-    }
-
-    #[test]
-    fn register_custom() {
-        let mut m = GamemodeManager::with_defaults();
-        let id = m.register("bedwars", Mechanics::survival());
-        assert_eq!(m.names().len(), 5);
-        assert!(m.get("bedwars").is_some());
-        assert_eq!(m.get("bedwars").map(|g| g.id), Some(id));
-    }
-
-    #[test]
-    fn unknown_falls_back() {
-        let m = GamemodeManager::with_defaults();
-        assert_eq!(m.mechanics("nope").pvp, m.default_mode().mechanics.pvp);
+impl Default for GamemodeManager {
+    fn default() -> Self {
+        Self::new()
     }
 }

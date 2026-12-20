@@ -7,7 +7,7 @@
 
 #![allow(missing_docs)]
 
-use crate::gamemode::{GamemodeManager, Mechanics};
+use crate::gamemode::{Gamemode, GamemodeManager, Mechanics};
 use mlua::{Lua, Table};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -122,20 +122,30 @@ pub fn register<'lua>(lua: &'lua Lua, shared: &Shared) -> mlua::Result<()> {
         "register_gamemode",
         lua.create_function(move |_, (name, opts): (String, Table)| {
             let get = |k: &str, d: bool| opts.get::<_, bool>(k).unwrap_or(d);
-            let mech = Mechanics {
-                pvp: get("pvp", true),
-                pve: get("pve", true),
-                creative: get("creative", false),
-                keep_inventory: get("keep_inventory", false),
-                hunger: get("hunger", true),
-                flight: get("flight", false),
-                spectator: get("spectator", false),
+            let gm = Gamemode {
+                id: name.clone(),
+                name,
+                modules: Vec::new(),
+                mechanics: Mechanics {
+                    pvp: get("pvp", true),
+                    pve: get("pve", true),
+                    creative: get("creative", false),
+                    keep_inventory: get("keep_inventory", false),
+                    hunger: get("hunger", true),
+                    flight: get("flight", false),
+                    spectator: get("spectator", false),
+                    build: get("build", true),
+                    break_blocks: get("break_blocks", true),
+                    place_blocks: get("place_blocks", true),
+                    mob_spawning: get("mob_spawning", true),
+                    natural_regeneration: get("natural_regeneration", true),
+                },
             };
             let id = s_gm
                 .lock()
                 .unwrap_or_else(std::sync::PoisonError::into_inner)
                 .gamemodes
-                .register(&name, mech);
+                .register(gm);
             Ok(id)
         })?,
     )?;

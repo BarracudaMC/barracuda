@@ -4,7 +4,7 @@
 bind = "0.0.0.0:25565"
 max_players = 1500
 motd = "Barracuda Server"
-protocol_version = 765
+protocol_version = 786
 
 [performance]
 worker_threads = 0
@@ -37,3 +37,59 @@ io_uring = true
 tcp_nodelay = true
 send_buffer_kb = 128
 recv_buffer_kb = 128
+
+# Multi-gamemode network
+gamemodes_enabled = false
+gamemode_default = "survival"
+
+# --- Bundled security suite (1500-player tuned) ---
+
+[anti_ddos]
+enabled = true
+max_connections_per_ip = 3
+connections_per_sec = 15
+burst_size = 30
+packet_rate_per_sec = 500
+bytes_per_sec = 524288
+ban_duration_sec = 600
+challenge_enabled = true
+challenge_difficulty = 4
+
+[anti_proxy]
+enabled = true
+deny_list = ".barracuda/deny_list.json"
+allow_list = ".barracuda/allow_list.json"
+feed_url = ""
+feed_refresh_sec = 3600
+action = "limbo"
+kick_message = "Proxy connections are not allowed"
+
+[anti_vpn]
+enabled = true
+vpn_asn_list = ".barracuda/vpn_asn.json"
+hosting_asn_list = ".barracuda/hosting_asn.json"
+action = "limbo"
+score_threshold = 0.7
+
+[anticheat]
+enabled = true
+checks = ["speed","fly","noclip","reach","hitrate","autoclicker","fastbreak","fastplace","packet_rate","timer_drift"]
+learn_enabled = true
+db_path = ".barracuda/ac_patterns.json"
+violation_db = ".barracuda/ac_violations.json"
+
+[proxy]
+enabled = false
+mode = "forward"
+backends = ["127.0.0.1:25566", "127.0.0.1:25567"]
+fallback_backend = "127.0.0.1:25566"
+ping_interval_sec = 10
+max_players_per_backend = 50
+
+[limbo]
+enabled = true
+timeout_sec = 30
+require_auth = false
+lobby_message = "Authenticating..."
+allow_chat = true
+auto_approve_local = true

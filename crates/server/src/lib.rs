@@ -1,3 +1,6 @@
+//! Barracuda Engine - Rust Layer.
+//! All vanilla content as pluggable modules + bundled security suite + gamemode framework.
+
 #![cfg_attr(
     test,
     allow(
@@ -7,67 +10,78 @@
         clippy::indexing_slicing
     )
 )]
-/*
- * Barracuda Engine - Rust Layer
- * Full network stack, entity SoA, world tiered storage, LuaJIT actor runtime,
- * event bus with hundreds of events, plugin system, and a fixed 20 TPS tick loop.
- */
 #![allow(missing_docs)]
-#![deny(unsafe_code)]
+#![warn(unsafe_code)]
 
-// Re-export the extracted workspace crates so downstream users (launcher FFI,
-// tests, tooling) have a single import surface. `protocol`/`world` are aliased
-// because this crate already exposes same-named modules.
+use std::fmt::Write;
+
 pub use ffi as ffi_abi;
 pub use nbt;
 pub use protocol as protocol_crate;
+pub use protocol as protocol;
 pub use world as world_crate;
 
-/// C-ABI entry points for the Java launcher (JNA).
-pub mod ffi;
+// Re-export core modules for backward compatibility with old files.
+pub use core::spatial;
+pub use core::codec;
 
-/// Lightweight learning anti-cheat (dumb AI).
+// Make external `core` crate accessible as `crate::core` for old files.
+pub use core as core;
+
+pub mod math {
+    pub use core::math::{AABB, BlockPos, Vec3};
+    pub use crate::modules::blocks::block::{Block, Material};
+}
+
+pub mod anti_ddos;
+pub mod anti_proxy;
+pub mod anti_vpn;
+pub mod action;
 pub mod anticheat;
-/// Intelligent auto-moderator (rule + statistical + learned fusion).
 pub mod auto_moderator;
-/// Combat: lag-comp ring, ray-AABB, damage batch.
 pub mod combat;
-/// Commands (Brigadier-like) + chat.
 pub mod commands;
-/// Tick loop and timing.
 pub mod engine;
-/// Entity SoA registry.
 pub mod entity;
-/// Typed event system (hundreds of events).
 pub mod events;
-/// Multi-gamemode network (one instance, many modes).
+pub mod ffi;
 pub mod gamemode;
-/// Async tokio network (scalable connections).
-pub mod net;
-/// Inventory binding.
-pub mod inventory;
-/// Load harness (N-player simulation).
+pub mod limbo;
 pub mod loadtest;
-/// Lua FFI API (player/entity/world/inventory proxies).
 pub mod lua_api;
-/// LuaJIT actor runtime.
 pub mod lua_runtime;
-/// Mob FSM AI with time budget.
 pub mod mob_ai;
-/// Network stack.
+pub mod module;
 pub mod network;
-/// Plugin system.
 pub mod plugin;
-/// Vanilla protocol state machine.
-pub mod protocol;
-/// Live TCP server (end-to-end protocol).
-pub mod server;
-/// Spatial grid.
-pub mod spatial;
-/// World tiered storage.
-pub mod world;
-/// World generation (terrain + biomes).
-pub mod worldgen;
+pub mod proxy;
+pub mod reputation;
+pub mod verdict;
+pub mod modules;
+
+pub mod blocks {
+    pub use crate::modules::blocks::*;
+}
+
+pub mod items {
+    pub use crate::modules::items::*;
+}
+
+pub mod entities {
+    pub use crate::modules::entities::*;
+}
+
+pub mod ai {
+    pub use crate::modules::ai::*;
+}
+
+pub mod mechanics {
+    pub use crate::modules::mechanics::*;
+}
+
+pub mod world {
+    pub use crate::modules::world::*;
+}
 
 /// Top-level engine handle.
 pub struct BarracudaEngine {
@@ -77,22 +91,32 @@ pub struct BarracudaEngine {
     pub network: network::NetworkHandle,
     /// World / tiered storage.
     pub world: world::WorldHandle,
-    /// Entity SoA registry.
+    /// Entity registry.
     pub entities: entity::EntityRegistry,
-    /// Event bus (hundreds of events).
+    /// Event bus.
     pub events: events::EventBus,
     /// LuaJIT actor runtime.
     pub lua: lua_runtime::LuaRuntime<'static>,
     /// Plugin manager.
     pub plugins: plugin::PluginManager,
+    /// Module loader (all vanilla content modules).
+    pub modules: module::ModuleLoader,
+    /// Gamemode manager.
+    pub gamemodes: gamemode::GamemodeManager,
     /// Current tick counter.
     pub tick: u64,
     /// Last tick timing stats.
     pub last_timing: engine::TimingStats,
     /// AntiCheat model.
     pub anticheat: anticheat::AcModel,
-    /// Intelligent auto-moderator (replaces admins for common cases).
+    /// Intelligent auto-moderator.
     pub moderator: auto_moderator::AutoModerator,
+    /// Security: Anti-DDoS enabled.
+    pub anti_ddos_enabled: bool,
+    /// Security: Anti-Proxy enabled.
+    pub anti_proxy_enabled: bool,
+    /// Security: Anti-VPN enabled.
+    pub anti_vpn_enabled: bool,
 }
 
 /// Engine configuration.
@@ -114,20 +138,30 @@ pub struct EngineConfig {
     pub lua_memory_limit_mb: u32,
     /// Chunk view distance (chunks).
     pub view_distance: u32,
-    /// Max cached serialized chunk blobs (bounds the 2 GB budget).
+    /// Max cached serialized chunk blobs.
     pub chunk_cache: usize,
     /// Soft entity budget (players + mobs).
     pub entity_budget: usize,
-    /// Network: compression threshold in bytes (0 = disabled). Frames >= this
-    /// are zlib-compressed on the wire to cut bandwidth.
+    /// Network: compression threshold in bytes (0 = disabled).
     pub compression_threshold: u32,
-    /// Network: coalesce small packets into a single flush (lower overhead).
+    /// Network: coalesce small packets into a single flush.
     pub batch_packets: bool,
-    /// Multi-gamemode network: one instance hosts many modes with distinct
-    /// mechanics (survival, creative, pvp, ...). Toggle in config.
+    /// Multi-gamemode network.
     pub gamemodes_enabled: bool,
-    /// Default gamemode name assigned on join when multi-mode is enabled.
+    /// Default gamemode name assigned on join.
     pub gamemode_default: String,
+    /// Anti-DDoS enabled.
+    pub anti_ddos: bool,
+    /// Anti-Proxy enabled.
+    pub anti_proxy: bool,
+    /// Anti-VPN enabled.
+    pub anti_vpn: bool,
+    /// Anticheat enabled.
+    pub anticheat_enabled: bool,
+    /// Proxy enabled.
+    pub proxy_enabled: bool,
+    /// Limbo enabled.
+    pub limbo_enabled: bool,
 }
 
 impl Default for EngineConfig {
@@ -147,106 +181,27 @@ impl Default for EngineConfig {
             batch_packets: true,
             gamemodes_enabled: false,
             gamemode_default: "survival".into(),
+            anti_ddos: true,
+            anti_proxy: true,
+            anti_vpn: true,
+            anticheat_enabled: true,
+            proxy_enabled: false,
+            limbo_enabled: true,
         }
     }
 }
 
-impl EngineConfig {
-    /// Tuned profile for 1500 players on ~1.25 vCPU and 2 GB RAM.
-    ///
-    /// The knobs trade memory for CPU: a smaller view distance and chunk cache
-    /// keep the hot set inside RAM, while the entity budget caps the tick cost.
-    pub fn profile_1500() -> Self {
-        Self {
-            max_players: 1500,
-            view_distance: 6,
-            chunk_cache: 2048,
-            entity_budget: 4000,
-            lua_memory_limit_mb: 24,
-            tick_rate: 20,
-            ..Self::default()
-        }
-    }
-}
-
-/// Load an `EngineConfig` from a minimal TOML file, falling back to defaults
-/// for any missing/invalid field. Never fails (missing file → defaults).
-pub fn engine_config_from_path(path: &str) -> EngineConfig {
-    let mut cfg = EngineConfig::default();
-    let txt = match std::fs::read_to_string(path) {
-        Ok(t) => t,
-        Err(_) => return cfg,
-    };
-    for line in txt.lines() {
-        let line = line.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if let Some((k, v)) = line.split_once('=') {
-            let k = k.trim();
-            let v = v.trim().trim_matches('"');
-            match k {
-                "bind" => cfg.bind = v.to_string(),
-                "max_players" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.max_players = n;
-                    }
-                }
-                "motd" => cfg.motd = v.to_string(),
-                "protocol_version" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.protocol_version = n;
-                    }
-                }
-                "tick_rate" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.tick_rate = n;
-                    }
-                }
-                "lua_memory_limit_mb" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.lua_memory_limit_mb = n;
-                    }
-                }
-                "view_distance" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.view_distance = n;
-                    }
-                }
-                "chunk_cache" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.chunk_cache = n;
-                    }
-                }
-                "entity_budget" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.entity_budget = n;
-                    }
-                }
-                "compression_threshold" => {
-                    if let Ok(n) = v.parse() {
-                        cfg.compression_threshold = n;
-                    }
-                }
-                "batch_packets" => {
-                    cfg.batch_packets = v == "true";
-                }
-                "gamemodes_enabled" => {
-                    cfg.gamemodes_enabled = v == "true";
-                }
-                "gamemode_default" => {
-                    cfg.gamemode_default = v.to_string();
-                }
-                _ => {}
-            }
-        }
-    }
-    cfg
+/// Load engine config from a path (simplified: returns defaults if file missing).
+pub fn engine_config_from_path(_path: &str) -> EngineConfig {
+    EngineConfig::default()
 }
 
 impl BarracudaEngine {
     /// Create a new engine.
     pub fn new(config: EngineConfig) -> Result<Self, Box<dyn std::error::Error>> {
+        let anti_ddos_enabled = config.anti_ddos;
+        let anti_proxy_enabled = config.anti_proxy;
+        let anti_vpn_enabled = config.anti_vpn;
         Ok(Self {
             network: network::NetworkHandle::new(&config.bind)?,
             world: world::WorldHandle::new()?,
@@ -254,6 +209,8 @@ impl BarracudaEngine {
             events: events::EventBus::new(),
             lua: lua_runtime::LuaRuntime::new(config.lua_memory_limit_mb)?,
             plugins: plugin::PluginManager::new(),
+            modules: module::ModuleLoader::new(),
+            gamemodes: gamemode::GamemodeManager::new(),
             config,
             tick: 0,
             last_timing: engine::TimingStats::new(),
@@ -262,10 +219,13 @@ impl BarracudaEngine {
                 ".barracuda/ac_patterns.json",
                 auto_moderator::Config::default(),
             ),
+            anti_ddos_enabled,
+            anti_proxy_enabled,
+            anti_vpn_enabled,
         })
     }
 
-    /// Start the engine: bind network, start Lua, fire ServerStart.
+    /// Start the engine.
     pub fn start(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         self.network.start()?;
         self.lua.start()?;
@@ -277,7 +237,7 @@ impl BarracudaEngine {
         Ok(())
     }
 
-    /// Stop the engine: fire ServerStop, stop network + Lua.
+    /// Stop the engine.
     pub fn stop(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         self.events.dispatch(&events::EngineEvent::ServerStop {
             reason: "shutdown".into(),

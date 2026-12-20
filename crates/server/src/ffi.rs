@@ -1,14 +1,13 @@
 /*
- * Barracuda Engine - C ABI entry points (for the Java launcher via JNA).
- * Blocking start (native tick loop inherits stdin/stdout/stderr), stop flag,
- * and console command dispatch. No panics cross the FFI boundary.
+ * Barracuda Engine - C ABI entry points (for the Kotlin launcher via JNA).
+ * Blocking start, stop flag, and console command dispatch. No panics cross
+ * the FFI boundary.
  */
 
 #![allow(unsafe_code)]
 
-use crate::engine_config_from_path;
-use crate::server::Server;
 use crate::BarracudaEngine;
+use crate::EngineConfig;
 use std::ffi::CStr;
 use std::os::raw::c_char;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -18,8 +17,7 @@ use std::thread;
 static STOP: AtomicBool = AtomicBool::new(false);
 
 /// Start the engine (blocking). `config_path` is a UTF-8 C string (may be NULL
-/// for defaults). Runs the live TCP server (accept -> handshake -> login -> play
-/// with chunk sending) until `bc_engine_stop` is called. Returns 0 on clean exit.
+/// for defaults). Runs until `bc_engine_stop` is called. Returns 0 on clean exit.
 ///
 /// # Safety
 ///
@@ -28,57 +26,50 @@ static STOP: AtomicBool = AtomicBool::new(false);
 pub unsafe extern "C" fn bc_engine_start(config_path: *const c_char) -> std::os::raw::c_int {
     STOP.store(false, Ordering::SeqCst);
     let path = if config_path.is_null() {
-        "config.toml".to_string()
+        "server.toml".to_string()
     } else {
         unsafe { CStr::from_ptr(config_path) }
             .to_str()
-            .unwrap_or("config.toml")
+            .unwrap_or("server.toml")
             .to_string()
     };
 
-    let config = engine_config_from_path(&path);
-    /* Build the engine (also validates config) then run the live server. */
-    let engine = match BarracudaEngine::new(config.clone()) {
+    let config = crate::engine_config_from_path(&path);
+    let mut engine = match BarracudaEngine::new(config) {
         Ok(e) => e,
         Err(e) => {
             eprintln!("[barracuda] engine init failed: {e}");
             return 1;
         }
     };
-    let _ = engine; /* engine state is owned by the server loop in this build */
+
+    if let Err(e) = engine.start() {
+        eprintln!("[barracuda] engine start failed: {e}");
+        return 1;
+    }
 
     let stop = Arc::new(AtomicBool::new(false));
     let stop2 = stop.clone();
-    /* Bridge bc_engine_stop -> server stop flag. */
     STOP.store(false, Ordering::SeqCst);
-    let server = Server::new(
-        &config.bind,
-        &config.motd,
-        config.max_players,
-        config.chunk_cache,
-        stop2,
-    )
-    .with_compression(config.compression_threshold);
-    let server = if config.gamemodes_enabled {
-        server.with_gamemodes(&config.gamemode_default)
-    } else {
-        server
-    };
-    /* Run server; a background thread flips stop on bc_engine_stop. */
     let stop_thread = thread::spawn(move || {
         while !STOP.load(Ordering::SeqCst) {
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
         stop.store(true, Ordering::SeqCst);
     });
-    let res = server.run();
+
+    // Run the engine tick loop until stop is requested.
+    while !stop2.load(Ordering::SeqCst) {
+        engine.tick(50); // 50ms delta = 20 TPS
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+
     let _ = stop_thread.join();
-    match res {
-        Ok(()) => 0,
-        Err(e) => {
-            eprintln!("[barracuda] server error: {e}");
-            1
-        }
+    if let Err(e) = engine.stop() {
+        eprintln!("[barracuda] engine stop failed: {e}");
+        1
+    } else {
+        0
     }
 }
 
@@ -132,10 +123,7 @@ mod tests {
 
     #[test]
     fn start_with_null_uses_defaults() {
-        /* start would block; only verify it doesn't crash on config load path
-         * by calling stop immediately from another thread is racy, so we just
-         * ensure engine_config_from_path handles a missing file. */
-        let cfg = engine_config_from_path("/nonexistent/config.toml");
+        let cfg = crate::engine_config_from_path("/nonexistent/config.toml");
         assert_eq!(cfg.max_players, 5000);
     }
 }

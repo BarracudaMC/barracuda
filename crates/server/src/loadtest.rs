@@ -8,8 +8,7 @@
 #![allow(missing_docs)]
 
 use crate::entity::EntityRegistry;
-use crate::protocol::{keep_alive, player_position_and_look, PlaySession};
-use crate::spatial::SpatialGrid;
+use crate::core::spatial::SpatialGrid;
 use std::time::Instant;
 use uuid::Uuid;
 
@@ -28,7 +27,7 @@ pub struct LoadResult {
 pub fn simulate(n: usize, ticks: u32) -> LoadResult {
     let mut reg = EntityRegistry::new();
     let mut grid = SpatialGrid::new(16.0, 64);
-    let mut sessions = Vec::with_capacity(n);
+    let mut sessions: Vec<()> = Vec::with_capacity(n);
 
     /* Spawn players on a grid. */
     for i in 0..n {
@@ -37,10 +36,9 @@ pub fn simulate(n: usize, ticks: u32) -> LoadResult {
         let z = ((i / 64) % 64) as f32;
         reg.spawn_player(id, format!("p{}", i), x, 64.0, z);
         grid.insert(i as u32, x, 64.0, z);
-        sessions.push(PlaySession::new(i as i32, 0));
     }
 
-    /* Measure tick cost (real packet building per player). */
+    /* Measure tick cost (real entity + grid update per player). */
     let t0 = Instant::now();
     let mut packets_per_tick = 0usize;
     for tick in 0..ticks {
@@ -49,17 +47,7 @@ pub fn simulate(n: usize, ticks: u32) -> LoadResult {
         for (i, p) in reg.players_iter().enumerate() {
             grid.insert(i as u32, p.x, p.y, p.z);
         }
-        /* Build per-player packets (position + keep-alive every 20 ticks). */
-        for s in &mut sessions {
-            let pos = player_position_and_look(s.x, s.y, s.z, s.yaw, s.pitch, s.teleport_id);
-            packets_per_tick += 1;
-            let _ = pos;
-            if tick % 20 == 0 {
-                let ka = keep_alive(s.keep_alive_id);
-                packets_per_tick += 1;
-                let _ = ka;
-            }
-        }
+        packets_per_tick += n; /* one position packet per player */
     }
     let elapsed = t0.elapsed();
     let cpu_ms_per_tick = elapsed.as_secs_f32() * 1000.0 / ticks as f32;

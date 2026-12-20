@@ -11,7 +11,7 @@ pub fn run_tick(engine: &mut BarracudaEngine, delta_ms: u32) {
     let t0 = Instant::now();
     engine.entities.tick(delta_ms);
     let t1 = Instant::now();
-    engine.world.tick();
+    engine.world.tick(delta_ms);
     let t2 = Instant::now();
     engine.lua.tick(delta_ms);
     let _ = engine.lua.dispatch("tick");

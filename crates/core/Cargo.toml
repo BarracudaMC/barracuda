@@ -1,0 +1,25 @@
+[package]
+name = "core"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+nix = { workspace = true }
+io-uring = { workspace = true }
+once_cell = { workspace = true }
+bitflags = { workspace = true }
+smallvec = { workspace = true }
+arrayvec = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+anyhow = { workspace = true }
+uuid = { workspace = true }
+bincode = { workspace = true }
+log = { workspace = true }
+
+[lints]
+workspace = true
+
+[lib]
+path = "src/lib.rs"

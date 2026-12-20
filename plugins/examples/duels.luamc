@@ -1,0 +1,65 @@
+//! Reference gamemode: Duels (pure .luamc - no engine code touched)
+
+function on_load(ctx)
+    Barracuda.log("info", "Duels gamemode loading...")
+    Barracuda.register_gamemode("duels", {
+        pvp = true,
+        pve = false,
+        creative = false,
+        keep_inventory = true,
+        hunger = false,
+        flight = false,
+        spectator = false,
+        build = false,
+        break_blocks = false,
+        place_blocks = false,
+        mob_spawning = false,
+        natural_regeneration = true,
+    })
+    Barracuda.log("info", "Duels gamemode loaded")
+end
+
+function on_unload()
+    Barracuda.log("info", "Duels gamemode unloading")
+end
+
+function on_tick(delta_ms)
+end
+
+function on_player_join(event)
+    local player = event.player
+    player:send_message("Welcome to Duels!")
+    player:send_message("1v1 arena combat!")
+    if Barracuda.limbo then
+        Barracuda.limbo.approve(player)
+    end
+end
+
+function on_player_quit(event)
+    Barracuda.log("info", "Player left: " .. event.player:name())
+end
+
+function on_block_break(event)
+    if event.cancel then return end
+    event.cancel = true -- No building in duels
+end
+
+function on_block_place(event)
+    if event.cancel then return end
+    event.cancel = true -- No building in duels
+end
+
+function on_entity_damage(event)
+    if event.cancel then return end
+    -- Duels: PvP enabled
+end
+
+function on_entity_death(event)
+    local entity = event.entity
+    if entity:type() == "player" then
+        Barracuda.log("info", "Player defeated in Duels: " .. entity:name())
+        Barracuda.schedule(3000, function()
+            entity:spawn()
+        end)
+    end
+end

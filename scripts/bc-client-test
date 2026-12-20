@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""Launch Minecraft 1.21 client headlessly from Prism libraries."""
+import json
+import os
+import sys
+import uuid as uuid_mod
+import zipfile
+
+PRISM = os.path.expanduser("~/.local/share/PrismLauncher")
+META = os.path.join(PRISM, "meta/net.minecraft/1.21.json")
+LIBS = os.path.join(PRISM, "libraries")
+GAME_DIR = os.path.join(PRISM, "instances/1.21/minecraft")
+ASSETS = os.path.join(PRISM, "assets")
+JAVA = os.path.join(PRISM, "java/java-runtime-delta/bin/java")
+NATIVES = os.path.expanduser("~/.local/share/barracuda-test/mc-natives")
+PLAYER = "BarracudaBot"
+SERVER = "127.0.0.1:25566"
+
+
+def maven_path(name: str, downloads_path: str | None) -> str | None:
+    if downloads_path:
+        return downloads_path
+    parts = name.split(":")
+    if len(parts) < 3:
+        return None
+    group, artifact, version = parts[0], parts[1], parts[2]
+    classifier = parts[3] if len(parts) > 3 else ""
+    ext = "jar"
+    if "@" in version:
+        version, ext = version.split("@", 1)
+    fname = f"{artifact}-{version}"
+    if classifier:
+        fname += f"-{classifier}"
+    fname += f".{ext}"
+    return "/".join([group.replace(".", "/"), artifact, version, fname])
+
+
+def allowed(lib) -> bool:
+    rules = lib.get("rules")
+    if not rules:
+        return True
+    for rule in rules:
+        if rule.get("action") != "allow":
+            continue
+        osrule = rule.get("os") or {}
+        if not osrule:
+            return True
+        if osrule.get("name") in (None, "linux") and osrule.get("arch") in (None, "x86_64"):
+            return True
+    return False
+
+
+def main() -> None:
+    meta = json.load(open(META))
+    lwjgl_meta = json.load(open(os.path.join(PRISM, "meta/org.lwjgl3/3.3.3.json")))
+    meta = {**meta, "libraries": list(meta.get("libraries", [])) + list(lwjgl_meta.get("libraries", []))}
+    os.makedirs(NATIVES, exist_ok=True)
+    classpath = [os.path.join(LIBS, "com/mojang/minecraft/1.21/minecraft-1.21-client.jar")]
+    for lib in meta.get("libraries", []):
+        if not allowed(lib):
+            continue
+        dl = lib.get("downloads") or {}
+        art = dl.get("artifact")
+        rel = maven_path(lib.get("name", ""), art.get("path") if art else None)
+        if rel:
+            full = os.path.join(LIBS, rel)
+            if os.path.exists(full):
+                classpath.append(full)
+        for cname, cdef in (dl.get("classifiers") or {}).items():
+            if "linux" not in cname:
+                continue
+            crel = cdef.get("path")
+            if not crel:
+                continue
+            cfull = os.path.join(LIBS, crel)
+            if os.path.exists(cfull):
+                with zipfile.ZipFile(cfull) as zf:
+                    for info in zf.infolist():
+                        if info.filename.endswith(".so"):
+                            zf.extract(info, NATIVES)
+    offline_uuid = str(uuid_mod.uuid3(uuid_mod.NAMESPACE_DNS, "OfflinePlayer:" + PLAYER))
+    subs = {
+        "${auth_player_name}": PLAYER,
+        "${version_name}": "1.21",
+        "${game_directory}": GAME_DIR,
+        "${assets_root}": ASSETS,
+        "${assets_index_name}": str(meta.get("assetIndex", {}).get("id", "17")),
+        "${auth_uuid}": offline_uuid,
+        "${auth_access_token}": "0",
+        "${clientid}": "0",
+        "${auth_xuid}": "0",
+        "${user_type}": "legacy",
+        "${version_type}": "release",
+        "${natives_directory}": NATIVES,
+        "${launcher_name}": "barracuda-test",
+        "${launcher_version}": "1",
+        "${classpath}": ":".join(classpath),
+        "${quickPlayMultiplayer}": SERVER,
+    }
+
+    def sub(s: str) -> str:
+        for k, v in subs.items():
+            s = s.replace(k, v)
+        return s
+
+    jvm_args = []
+    for a in meta.get("+jvmArgs", []):
+        if a in ("-cp", "${classpath}"):
+            continue
+        jvm_args.append(sub(str(a)))
+    game_args = sub(meta.get("minecraftArguments", "")).split()
+    cmd = (
+        [JAVA, "-Xms512M", "-Xmx2G", f"-Djava.library.path={NATIVES}"]
+        + jvm_args
+        + ["-cp", ":".join(classpath), meta.get("mainClass", "net.minecraft.client.main.Main")]
+        + game_args
+        + ["--quickPlayMultiplayer", SERVER, "--width", "854", "--height", "480"]
+    )
+    print("launching client", file=sys.stderr)
+    os.execv(cmd[0], cmd)
+
+
+if __name__ == "__main__":
+    main()

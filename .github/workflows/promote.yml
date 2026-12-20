@@ -1,0 +1,57 @@
+name: Promote channel
+
+# Promotion flow: dev -> alpha -> beta -> main (release).
+# Creates (or reuses) a PR from the source branch into the target branch.
+on:
+  workflow_dispatch:
+    inputs:
+      from_branch:
+        description: "Source branch"
+        type: choice
+        options: [dev, alpha, beta]
+        default: dev
+      to_branch:
+        description: "Target branch"
+        type: choice
+        options: [alpha, beta, main]
+        default: alpha
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  promote:
+    name: Promote ${{ inputs.from_branch }} -> ${{ inputs.to_branch }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate promotion path
+        run: |
+          case "${{ inputs.from_branch }}->${{ inputs.to_branch }}" in
+            dev->alpha|alpha->beta|beta->main) ;;
+            *) echo "::error::Unsupported promotion ${{ inputs.from_branch }} -> ${{ inputs.to_branch }} (allowed: dev->alpha, alpha->beta, beta->main)"; exit 1 ;;
+          esac
+
+      - name: Create promotion PR if missing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FROM: ${{ inputs.from_branch }}
+          TO: ${{ inputs.to_branch }}
+        run: |
+          EXISTING=$(gh pr list --head "$FROM" --base "$TO" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "Promotion PR #$EXISTING already open."
+            exit 0
+          fi
+          gh pr create \
+            --base "$TO" --head "$FROM" \
+            --title "Promote $FROM -> $TO ($(date -u +%F))" \
+            --label "channel:promotion" \
+            --body "Channel promotion \`$FROM\` -> \`$TO\`.
+
+          Merge only when \`just check-all\` is green on the head branch (CI gate on this PR).
+          After merge, tag the target branch to cut a channel release (see release.yml tags)."

@@ -79,6 +79,8 @@ pub mod mechanics {
     pub use crate::modules::mechanics::*;
 }
 
+pub use gamemode::Mechanics;
+
 pub mod world {
     pub use crate::modules::world::*;
 }
@@ -117,6 +119,8 @@ pub struct BarracudaEngine {
     pub anti_proxy_enabled: bool,
     /// Security: Anti-VPN enabled.
     pub anti_vpn_enabled: bool,
+    /// Game mechanics.
+    pub mechanics: Mechanics,
 }
 
 /// Engine configuration.
@@ -222,6 +226,7 @@ impl BarracudaEngine {
             anti_ddos_enabled,
             anti_proxy_enabled,
             anti_vpn_enabled,
+            mechanics: Mechanics::default(),
         })
     }
 

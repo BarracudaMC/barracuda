@@ -39,6 +39,13 @@ impl Default for Mechanics {
     }
 }
 
+impl Mechanics {
+    pub fn tick(&mut self, delta_ms: u32) {
+        let _ = delta_ms;
+        // Gamemode mechanics tick logic goes here
+    }
+}
+
 /// A gamemode definition.
 pub struct Gamemode {
     pub id: String,
@@ -275,6 +282,11 @@ impl GamemodeManager {
 impl GamemodeManager {
     pub fn with_defaults() -> Self {
         Self::new()
+    }
+
+    pub fn tick(&mut self, delta_ms: u32) {
+        let _ = delta_ms;
+        // Gamemode-specific tick logic can be added here
     }
 }
 

@@ -23,4 +23,9 @@ impl NetworkHandle {
     pub fn stop(&mut self) -> Result<(), Box<dyn std::error::Error>> {
         Ok(())
     }
+
+    pub fn sync(&mut self, delta_ms: u32) {
+        // Sync entity positions, chunk data, etc. to connected players
+        // Implementation depends on the network layer
+    }
 }

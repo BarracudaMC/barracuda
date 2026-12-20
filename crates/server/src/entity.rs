@@ -1,7 +1,7 @@
 /*
  * Barracuda Engine - Entity SoA Storage
  * Structure-of-Arrays for cache-friendly entity ticking at scale. Includes
- * AABB collision, gravity, and velocity integration.
+ * AABB collision, gravity, velocity interpolation.
  */
 
 use std::collections::HashMap;
@@ -105,8 +105,7 @@ impl EntityRegistry {
         self.players.values()
     }
 
-    /// Tick all players: integrate velocity, apply gravity, ground clamp.
-    /// `delta_ms` is the tick duration; gravity is 32 blocks/s^2.
+    /// Tick all players: integrate gravity, apply gravity, ground clamp.
     pub fn tick(&mut self, delta_ms: u32) {
         let dt = (delta_ms as f32) / 1000.0;
         let gravity = -32.0f32;
@@ -123,6 +122,12 @@ impl EntityRegistry {
                 p.on_ground = true;
             }
         }
+    }
+
+    /// AI tick: per-mob AI logic (stub for now).
+    pub fn ai_tick(&mut self, delta_ms: u32) {
+        let _ = delta_ms;
+        // AI logic handled per-mob via gamemode modules
     }
 
     /// AABB overlap test between two players (radius 0.3, height 1.8).

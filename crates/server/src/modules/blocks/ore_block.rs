@@ -3,10 +3,10 @@
 //! nether quartz, ancient debris + deepslate variants.
 
 use crate::module::BlockRegistry;
-use crate::math::{Block, Material};
+use crate::modules::blocks::block::{Block, Material};
 
 pub fn register_all(registry: &mut BlockRegistry) {
-    let ores: &[(&str, u16, Material)] = &[
+    let ores = [
         ("coal_ore", 17, Material::Stone),
         ("iron_ore", 18, Material::Stone),
         ("copper_ore", 19, Material::Stone),
@@ -28,7 +28,7 @@ pub fn register_all(registry: &mut BlockRegistry) {
     ];
 
     for (name, id, material) in ores {
-        let block = Block::new(*id, name, *material);
+        let block = Block::new(id, name, material);
         registry.register(name);
         let _ = block; // block registered via registry
     }
@@ -45,6 +45,5 @@ mod tests {
         assert!(reg.get("coal_ore").is_some());
         assert!(reg.get("ancient_debris").is_some());
         assert!(reg.get("deepslate_diamond_ore").is_some());
-    }
     }
 }
